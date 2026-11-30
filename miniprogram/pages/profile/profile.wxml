@@ -212,7 +212,7 @@
           <view class="pf-menu-item pf-menu-item-slim" bindtap="showAbout">
             <text class="pf-menu-slim-label">关于打牌计分-双發</text>
             <view class="pf-menu-right">
-              <text class="pf-menu-right-text pf-menu-mono">v1.1.2</text>
+              <text class="pf-menu-right-text pf-menu-mono">v1.2.0</text>
               <text class="pf-menu-arrow">›</text>
             </view>
           </view>

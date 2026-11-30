@@ -510,7 +510,7 @@ Page({
   },
 
   showAbout() {
-    this.showToast('打牌计分-双發 v1.1.2 (Build 2026)')
+    this.showToast('打牌计分-双發 v1.2.0 (Build 2026)')
   },
 
   showToast(msg) {
