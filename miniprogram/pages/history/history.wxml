@@ -2,10 +2,10 @@
 <view class="page">
   <!-- 未登录 -->
   <view class="empty-state" style="padding-top: {{navPadding}}px;" wx:if="{{!isLoggedIn}}">
-    <view class="empty-tile mj-tile mj-tile-green anim-float">記</view>
-    <view class="empty-text">未登入</view>
-    <view class="text-secondary" style="margin-top: 8rpx;">登入后查看对局记录</view>
-    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登入</button>
+    <view class="empty-tile mj-tile mj-tile-green anim-float">记</view>
+    <view class="empty-text">未登录</view>
+    <view class="text-secondary" style="margin-top: 8rpx;">登录后查看对局记录</view>
+    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登录</button>
   </view>
 
   <block wx:if="{{isLoggedIn}}">
@@ -18,7 +18,7 @@
               <text class="hs-title">流水账</text>
               <!-- <view class="hs-title-badge">雀局档案</view> -->
             </view>
-            <text class="hs-subtitle">清清楚楚 · 雀叙手账 · 一目了然</text>
+            <text class="hs-subtitle">清清楚楚 · 对局账本 · 一目了然</text>
           </view>
         </view>
         <!-- 日期筛选（近30 / 近7天 / 全部）— 与雀友榜分段器同款 -->
@@ -47,7 +47,7 @@
         </view>
         <view class="hs-overview-grid">
           <view class="hs-overview-cell">
-            <text class="hs-cell-label">开台场次</text>
+            <text class="hs-cell-label">对局场次</text>
             <view class="hs-cell-val-row">
               <text class="hs-cell-val">{{overview.games}}</text>
               <text class="hs-cell-unit">场</text>
@@ -82,9 +82,9 @@
 
       <!-- 空状态 -->
       <view class="empty-state hs-empty" wx:if="{{games.length === 0 && !loading}}">
-        <view class="empty-tile mj-tile mj-tile-green anim-float">記</view>
-        <view class="empty-text">未有对局记录</view>
-        <view class="text-secondary" style="margin-top: 8rpx;">打完牌散台后就會出现</view>
+        <view class="empty-tile mj-tile mj-tile-green anim-float">记</view>
+        <view class="empty-text">暂无对局记录</view>
+        <view class="text-secondary" style="margin-top: 8rpx;">打完牌结束结算后就会出现</view>
       </view>
 
       <!-- 记录列表（按时间分组） -->
@@ -111,13 +111,13 @@
                     <view class="hs-round-badge" wx:if="{{item.roundsText}}">{{item.roundsText}}</view>
                     <view class="hs-rank-badge" wx:if="{{item.is_ranked}}">排位</view>
                   </view>
-                  <text class="hs-meta-players">雀友: {{item.playersText}}</text>
+                  <text class="hs-meta-players">牌友: {{item.playersText}}</text>
                   <view class="hs-meta-bottom-row">
                     <text class="hs-meta-duration"><text class="hs-meta-icon">⏱</text>{{item.duration}}</text>
                     <view class="hs-round-wld" wx:if="{{item.hasRoundStats}}">
-                      <text class="hs-wld-win">赢{{item.roundWins}}局</text>
+                      <text class="hs-wld-win">胜{{item.roundWins}}局</text>
                       <text class="hs-wld-sep">·</text>
-                      <text class="hs-wld-lose">输{{item.roundLosses}}局</text>
+                      <text class="hs-wld-lose">负{{item.roundLosses}}局</text>
                       <text class="hs-wld-sep">·</text>
                       <text class="hs-wld-draw">平{{item.roundDraws}}局</text>
                     </view>
@@ -126,7 +126,7 @@
                 <view class="hs-card-score">
                   <text class="hs-score-val {{item.my_score >= 0 ? 'text-positive' : 'text-negative'}}">{{item.my_score >= 0 ? '+' : ''}}{{item.my_score}}</text>
                   <view class="hs-score-tag hs-score-tag-win" wx:if="{{item.my_rank === 1}}">
-                    <image class="hs-score-tag-icon" src="/assets/icons/rank-1-god-crown.svg" mode="aspectFit" /><text>本台冠军</text>
+                    <image class="hs-score-tag-icon" src="/assets/icons/rank-1-god-crown.svg" mode="aspectFit" /><text>本场冠军</text>
                   </view>
                   <view class="hs-score-tag hs-score-tag-normal" wx:else><text>第 {{item.my_rank}} 名 · {{item.resultText}}</text></view>
                 </view>

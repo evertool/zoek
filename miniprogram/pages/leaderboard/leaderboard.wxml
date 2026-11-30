@@ -3,9 +3,9 @@
   <!-- 未登录 -->
   <view class="empty-state" style="padding-top: {{navPadding}}px;" wx:if="{{!isLoggedIn}}">
     <view class="empty-tile mj-tile mj-tile-gold anim-float">榜</view>
-    <view class="empty-text">未登入</view>
-    <view class="text-secondary" style="margin-top: 8rpx;">登入后睇雀友榜同自己嘅战绩</view>
-    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登入</button>
+    <view class="empty-text">未登录</view>
+    <view class="text-secondary" style="margin-top: 8rpx;">登录后查看好友榜和个人战绩</view>
+    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登录</button>
   </view>
 
   <block wx:if="{{isLoggedIn}}">
@@ -14,9 +14,9 @@
       <!-- 标题区 -->
       <view class="lb-head anim-fade-up">
         <view class="lb-title-row">
-          <text class="lb-title">雀友榜</text>
+          <text class="lb-title">好友榜</text>
         </view>
-        <text class="lb-subtitle">{{days === 0 ? '全部' : '近' + days + '日'}}雀叙 · 同台切磋</text>
+        <text class="lb-subtitle">{{days === 0 ? '全部' : '近' + days + '日'}}牌局 · 同桌切磋</text>
       </view>
 
       <!-- 周期时间切片 -->
@@ -41,7 +41,7 @@
       <view class="lb-rules anim-fade-up delay-1">
         <view class="lb-rules-left">
           <image class="lb-rules-icon" src="/assets/icons/sys-info-circle.svg" mode="aspectFit" />
-          <text>同台切磋 1 场就可以上榜</text>
+          <text>同桌切磋 1 场即可上榜</text>
         </view>
         <text class="lb-rules-right">纯积分统计 · 不涉及金钱</text>
       </view>
@@ -63,7 +63,7 @@
                 <text class="my-name">{{nickname}}</text>
                 <view class="tier-chip tier-chip-self" wx:if="{{stats.tier_short}}"><image class="tier-chip-icon" src="{{stats.tier_icon}}" mode="aspectFit" /><text>{{stats.tier_short}} {{stats.stars || 0}}★</text></view>
               </view>
-              <text class="my-sub">{{stats.active_text || '本周期活跃 · 雀艺渐入佳境'}}</text>
+              <text class="my-sub">{{stats.active_text || '本周期活跃 · 牌技渐入佳境'}}</text>
             </view>
           </view>
           <view class="my-score-col">
@@ -80,14 +80,14 @@
             <text class="my-stat-val">{{stats.games}}</text>
           </view>
           <view class="my-stat">
-            <text class="my-stat-label">赢场 (赢率)</text>
+            <text class="my-stat-label">胜场 (胜率)</text>
             <view class="my-stat-inline">
               <text class="my-stat-val text-positive">{{stats.wins}}</text>
               <text class="my-stat-sub">{{stats.win_rate}}%</text>
             </view>
           </view>
           <view class="my-stat">
-            <text class="my-stat-label">连赢</text>
+            <text class="my-stat-label">连胜</text>
             <text class="my-stat-val">{{stats.best_streak || 0}}</text>
           </view>
           <view class="my-stat">
@@ -143,18 +143,18 @@
                 <text class="rank-name">{{item.nickname}}</text>
                 <view class="tier-chip {{item.displayRank === 1 ? 'tier-chip-gold' : ''}}" wx:if="{{item.tier_short}}"><image class="tier-chip-icon" src="{{item.tier_icon}}" mode="aspectFit" /><text>{{item.tier_short}} {{item.stars || 0}}★</text></view>
               </view>
-              <text class="rank-line">{{item.games}} 场 · {{item.wins}} 赢 · {{item.draws || 0}} 平</text>
-              <text class="rank-line rank-line-sub">连赢 {{item.best_streak || 0}} · 单场最高 {{item.best_score || 0}}</text>
+              <text class="rank-line">{{item.games}} 场 · {{item.wins}} 胜 · {{item.draws || 0}} 平</text>
+              <text class="rank-line rank-line-sub">连胜 {{item.best_streak || 0}} · 单场最高 {{item.best_score || 0}}</text>
             </view>
 
             <!-- 分数与互动 -->
             <view class="rank-right">
               <text class="rank-score {{item.total_score >= 0 ? 'text-positive' : 'text-negative'}}">{{item.scoreText}}</text>
-              <!-- 已在位：当前已在 forming/active 牌局落座；否则可约台 -->
+              <!-- 已在位：当前已在 forming/active 牌局落座；否则可约 -->
               <view class="rank-in-game" wx:if="{{item.in_game}}"><text>已在位</text></view>
               <view class="rank-action" wx:else>
                 <image class="rank-action-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" />
-                <text class="rank-action-text">可约台</text>
+                <text class="rank-action-text">可约</text>
                 <button class="rank-action-hit" open-type="share" bindtap="onInviteTap"></button>
               </view>
             </view>
@@ -171,21 +171,21 @@
           <view class="lb-end-line"></view>
           <view class="lb-end-center">
             <image class="lb-end-icon" src="/assets/icons/status-check-success.svg" mode="aspectFit" />
-            <text>已载入全部 {{entries.length}} 位雀友 · 到底了</text>
+            <text>已载入全部 {{entries.length}} 位好友 · 到底了</text>
           </view>
           <view class="lb-end-line"></view>
         </view>
 
         <view class="empty-state" wx:if="{{entries.length === 0}}" style="padding: 80rpx 40rpx;">
           <view class="empty-tile mj-tile mj-tile-gold anim-float">空</view>
-          <view class="empty-text">{{days > 0 ? '近' + days + '天' : ''}}仲未打过满4人同台局</view>
-          <view class="text-secondary" style="margin-top: 8rpx;">同雀友开一张4人台打完就会上榜</view>
+          <view class="empty-text">{{days > 0 ? '近' + days + '天' : ''}}暂未打过满4人同桌局</view>
+          <view class="text-secondary" style="margin-top: 8rpx;">和好友完成一场4人局就会上榜</view>
         </view>
       </view>
 
       <!-- 文化与温情落款 -->
       <view class="lb-footer">
-        <text class="lb-footer-text">以雀会友 · 排位论高下</text>
+        <text class="lb-footer-text">以牌会友 · 排位论高下</text>
       </view>
     </view>
   </block>

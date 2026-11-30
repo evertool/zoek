@@ -64,14 +64,14 @@ function vibrateAnim() {
   buzz('light')
 }
 
-// ── 配音音色（「我的」→ 牌局偏好设置 → 配音音色，默认女声粤语）──
+// ── 配音音色（「我的」→ 牌局偏好设置 → 配音音色，默认女声普通话）──
 // 只影响云端通道（后端 /tts 的 voice 参数）；
 // 云端不可用回落微信同声传译插件时固定是普通话，音色选不了。
 var TONE_KEY = 'tts_voice_tone'
 
 // 与后端 handler/tts.go 的 ttsVoices 键保持一致
-var TONES = ['female_yue', 'female_mandarin', 'male_mandarin']
-var TONE_DEFAULT = 'female_yue'
+var TONES = ['female_mandarin', 'male_mandarin', 'female_yue']
+var TONE_DEFAULT = 'female_mandarin'
 
 function getVoiceTone() {
   var v = wx.getStorageSync(TONE_KEY)

@@ -1,7 +1,7 @@
 {
   "miniprogramRoot": "./",
   "projectname": "zoek",
-  "description": "得闲开台 - 麻将牌局积分记录小程序",
+  "description": "打牌计分-双發 - 好友打牌计分记账小程序",
   "appid": "wx0ea5f9ff2362fae9",
   "setting": {
     "urlCheck": false,

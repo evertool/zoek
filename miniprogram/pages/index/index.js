@@ -188,7 +188,7 @@ Page({
           ? '已打 ' + Math.floor(g.duration_minutes / 60) + ' 小时 ' + (g.duration_minutes % 60) + ' 分'
           : '已打 ' + g.duration_minutes + ' 分钟'
       } else {
-        durationText = '刚开台'
+        durationText = '刚开局'
       }
       return {
         ...g,
@@ -231,7 +231,7 @@ Page({
           my_rank: g.my_rank || 0,
           // 名次徽章：1~4 名对应 金/银/铜/铁，其余走中性兜底
           rankIcon: RANK_BADGE_ICONS[g.my_rank] || '/assets/icons/rank-9-novice.svg',
-          resultText: myScore > 0 ? '赢' : (myScore < 0 ? '输' : (g.result === 'win' ? '赢' : (g.result === 'lose' ? '输' : '和')))
+          resultText: myScore > 0 ? '胜' : (myScore < 0 ? '负' : (g.result === 'win' ? '胜' : (g.result === 'lose' ? '负' : '平')))
         }
       })
       this.setData({ recent })
@@ -261,11 +261,11 @@ Page({
   onShareAppMessage() {
     if (this._shareGameId) {
       return {
-        title: '开咗张台，快啲埋位！',
+        title: '牌局已开，快来入座记分！',
         path: '/pages/join/join?invite_token=' + this._shareGameId
       }
     }
-    return { title: '得闲开台 — 粤语麻雀记分神器', path: '/pages/index/index' }
+    return { title: '打牌计分-双發 — 好友打牌计分记账神器', path: '/pages/index/index' }
   },
 
   // ===== 登录兜底（静默登录已在 app 启动时自动完成，此处仅守卫回跳） =====
@@ -360,7 +360,7 @@ Page({
   doCreate() {
     if (this._creating) return
     this._creating = true
-    wx.showLoading({ title: '开台中...' })
+    wx.showLoading({ title: '创建房间中...' })
     const mode = this.data.selectedMode || 'round'
     const rakeTarget = mode === 'round' ? (this.data.rakeTarget || 0) : 0
     const rakePerRound = mode === 'round' && rakeTarget > 0 ? (this.data.rakeEffectivePerRound || 2) : 0
@@ -382,8 +382,8 @@ Page({
       this._creating = false
       if (err && err.code === 'ALREADY_IN_GAME' && err.game_id) {
         wx.showModal({
-          title: '你已有一张进行中的牌台',
-          content: '同时只能开一张台，先去处理当前牌台',
+          title: '你已有一个进行中的房间',
+          content: '同时只能进行一场牌局，先去处理当前房间',
           showCancel: false,
           confirmText: '去看看',
           success: () => {
@@ -391,7 +391,7 @@ Page({
           }
         })
       } else {
-        wx.showToast({ title: (err && err.message) || '开台失败，请重试', icon: 'none' })
+        wx.showToast({ title: (err && err.message) || '创建房间失败，请重试', icon: 'none' })
       }
     })
   },

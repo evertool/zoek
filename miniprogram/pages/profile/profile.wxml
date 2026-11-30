@@ -3,9 +3,9 @@
   <!-- 未登录 -->
   <view class="empty-state" style="padding-top: {{navPadding}}px;" wx:if="{{!isLoggedIn}}">
     <view class="empty-tile mj-tile anim-float">我</view>
-    <view class="empty-text">未登入</view>
-    <view class="text-secondary" style="margin-top: 8rpx;">登入后可以开台记分</view>
-    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登入</button>
+    <view class="empty-text">未登录</view>
+    <view class="text-secondary" style="margin-top: 8rpx;">登录后即可开局记分</view>
+    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登录</button>
   </view>
 
   <!-- 已登录 -->
@@ -33,7 +33,7 @@
               <text class="pf-name">{{nickname}}</text>
               <view class="pf-rank-pill" bindtap="goRank">
                 <image class="pf-rank-icon" src="{{rankIcon || '/assets/icons/rank-1-que.svg'}}" mode="aspectFit" />
-                <text class="pf-rank-txt">{{rankTier || '雀仔'}}</text>
+                <text class="pf-rank-txt">{{rankTier || '新手'}}</text>
               </view>
               <view class="pf-edit-btn" bindtap="goEditProfile"><text>编辑</text><text class="pf-edit-arrow">›</text></view>
             </view>
@@ -83,7 +83,7 @@
       <!-- 核心战绩卡 -->
       <view class="pf-stats anim-fade-up delay-1" wx:if="{{stats}}">
         <view class="pf-stat">
-          <text class="pf-stat-label">累计开台</text>
+          <text class="pf-stat-label">累计对局</text>
           <view class="pf-stat-valrow">
             <text class="pf-stat-num">{{stats.games}}</text>
             <text class="pf-stat-unit">场</text>
@@ -101,12 +101,12 @@
         </view>
         <view class="pf-stat-div"></view>
         <view class="pf-stat">
-          <text class="pf-stat-label">赢率</text>
+          <text class="pf-stat-label">胜率</text>
           <view class="pf-stat-valrow">
             <text class="pf-stat-num">{{stats.win_rate}}</text>
             <text class="pf-stat-unit">%</text>
           </view>
-          <view class="pf-pill-amber"><text>近7场 {{stats.recent_wins}}赢</text></view>
+          <view class="pf-pill-amber"><text>近7场 {{stats.recent_wins}}胜</text></view>
         </view>
       </view>
 
@@ -129,13 +129,13 @@
           <block wx:else>
             <view class="pf-badge-head">
               <view class="pf-badge-head-main">
-                <text class="pf-badge-title">{{unlockedCount > 0 ? '已点亮 ' + unlockedCount + ' 枚徽章' : '仲未点亮任何徽章'}}</text>
+                <text class="pf-badge-title">{{unlockedCount > 0 ? '已点亮 ' + unlockedCount + ' 枚徽章' : '暂未点亮任何徽章'}}</text>
                 <view class="pf-badge-near" wx:if="{{nextBadge}}">
                   <text class="pf-badge-near-label">最接近:</text>
                   <text class="pf-badge-near-chip">{{nextBadge.name}}</text>
                   <text class="pf-badge-near-prog">进度 {{nextBadge.current}}/{{nextBadge.target}}</text>
                 </view>
-                <text class="pf-badge-near-plain" wx:else>完成对局即可点亮，点右上角睇全部条件</text>
+                <text class="pf-badge-near-plain" wx:else>完成对局即可点亮，点右上角查看全部条件</text>
               </view>
               <view class="pf-badge-tip" wx:if="{{nextBadge}}"><text>{{nextBadge.desc}}</text></view>
             </view>
@@ -178,8 +178,8 @@
                 <image src="/assets/icons/sys-blacklist-slash.svg" mode="aspectFit" />
               </view>
               <view class="pf-menu-info">
-                <text class="pf-menu-label">雀友黑名单与隐藏</text>
-                <text class="pf-menu-sub">管理不想同台或隐藏战绩的牌友</text>
+                <text class="pf-menu-label">牌友黑名单与隐藏</text>
+                <text class="pf-menu-sub">管理不想同桌或隐藏战绩的牌友</text>
               </view>
             </view>
             <view class="pf-menu-right">
@@ -194,6 +194,14 @@
       <view class="pf-group">
         <text class="pf-group-title">平台守则与关于</text>
         <view class="pf-menu-card">
+          <button class="pf-menu-item pf-menu-item-slim pf-menu-btn" open-type="contact" session-from="profile">
+            <text class="pf-menu-slim-label">联系客服</text>
+            <view class="pf-menu-right">
+              <text class="pf-menu-right-text">问题咨询 · 意见反馈</text>
+              <text class="pf-menu-arrow">›</text>
+            </view>
+          </button>
+          <view class="pf-menu-divider"></view>
           <view class="pf-menu-item pf-menu-item-slim" bindtap="openSafety">
             <text class="pf-menu-slim-label">安全隐私守则</text>
             <view class="pf-menu-right">
@@ -202,7 +210,7 @@
           </view>
           <view class="pf-menu-divider"></view>
           <view class="pf-menu-item pf-menu-item-slim" bindtap="showAbout">
-            <text class="pf-menu-slim-label">关于得闲开台</text>
+            <text class="pf-menu-slim-label">关于打牌计分-双發</text>
             <view class="pf-menu-right">
               <text class="pf-menu-right-text pf-menu-mono">v1.1.2</text>
               <text class="pf-menu-arrow">›</text>
@@ -213,12 +221,12 @@
 
       <!-- 底部操作 -->
       <view class="pf-bottom-actions">
-        <view class="pf-logout-btn" bindtap="doLogout"><text>退出登入</text></view>
+        <view class="pf-logout-btn" bindtap="doLogout"><text>退出登录</text></view>
       </view>
 
       <!-- 底部签名 -->
       <view class="pf-footer">
-        <text class="pf-footer-text">佛山数匠科技·得闲饮茶·开台大吉</text>
+        <text class="pf-footer-text">佛山数匠科技 · 打牌计分-双發</text>
       </view>
     </view>
   </block>
@@ -230,7 +238,7 @@
       <view class="pf-pref-header">
         <view class="pf-pref-header-main">
           <text class="pf-pref-title">牌局偏好设置</text>
-          <text class="pf-pref-sub">只存喺呢部手机，换机唔会跟过去</text>
+          <text class="pf-pref-sub">仅保存在本机，换机不会同步</text>
         </view>
         <view class="pf-pref-close" bindtap="closePrefsPanel"><text>✕</text></view>
       </view>
@@ -241,7 +249,7 @@
         </view>
         <view class="pf-pref-row-main">
           <text class="pf-pref-row-label">得分语音播报</text>
-          <text class="pf-pref-row-desc">有人转分畀你嗰阵，用粤语读出嚟</text>
+          <text class="pf-pref-row-desc">有人给你转分时，自动语音播报</text>
         </view>
         <view class="pf-switch {{voiceEnabled ? 'pf-switch-on' : ''}}">
           <view class="pf-switch-knob"></view>
@@ -254,7 +262,7 @@
         </view>
         <view class="pf-pref-row-main">
           <text class="pf-pref-row-label">配音音色</text>
-          <text class="pf-pref-row-desc">只有女声粤语係粤语，另外两个系普通话</text>
+          <text class="pf-pref-row-desc">默认女声普通话，也支持男声普通话与女声粤语</text>
           <view class="pf-pref-seg">
             <view class="pf-pref-seg-item {{voiceTone === tone.key ? 'pf-pref-seg-on' : ''}}" wx:for="{{voiceTones}}" wx:for-item="tone" wx:key="key" data-key="{{tone.key}}" bindtap="selectVoiceTone">
               <text>{{tone.label}}</text>
@@ -269,14 +277,14 @@
         </view>
         <view class="pf-pref-row-main">
           <text class="pf-pref-row-label">震动提醒</text>
-          <text class="pf-pref-row-desc">收到分同动画效果都会有轻触感反馈</text>
+          <text class="pf-pref-row-desc">收到分数和互动动画时会有轻触震动反馈</text>
         </view>
         <view class="pf-switch {{vibrateEnabled ? 'pf-switch-on' : ''}}">
           <view class="pf-switch-knob"></view>
         </view>
       </view>
 
-      <text class="pf-pref-note">得分语音播报要联网攞音频，默认关闭；音色选咗即刻试听。女声粤语係真粤语，女声/男声普语係普通话；震动只喺本机，默认开启。</text>
+      <text class="pf-pref-note">得分语音播报需联网获取音频，默认关闭；切换音色后立即试听。支持普通话与粤语播报；震动仅在本机生效，默认开启。</text>
     </view>
   </view>
 
@@ -296,7 +304,7 @@
       </view>
       <view class="pf-bp-rules" wx:if="{{badgeRules}}">
         <text class="pf-bp-rules-title">规则说明</text>
-        <text class="pf-bp-rules-text">徽章由真实对局数据自动计算，规则透明可解释：赢场、连赢、逐局流水时间线、期间峰值积分、终局记分、参与场次。数据不足时不会点亮，亦不会随机生成；同一场牌局可获多个徽章。</text>
+        <text class="pf-bp-rules-text">徽章由真实对局数据自动计算，规则透明可解释：胜场、连胜、逐局流水时间线、期间峰值积分、终局记分、参与场次。数据不足时不会点亮，亦不会随机生成；同一场牌局可获多个徽章。</text>
       </view>
       <view class="pf-bp-state" wx:if="{{badgeLoading}}">
         <text class="pf-bp-state-text">正在读取徽章战绩…</text>
@@ -322,8 +330,8 @@
               <view class="pf-bp-progress-track">
                 <view class="pf-bp-progress-fill" style="width: {{badge.progress}}%;"></view>
               </view>
-              <text class="pf-bp-progress-val" wx:if="{{badge.target > 1}}">进度 {{badge.current}}/{{badge.target}} · 仲差 {{badge.target - badge.current}}</text>
-              <text class="pf-bp-progress-val" wx:else>仲未达成 · 静候你嘅高光一局</text>
+              <text class="pf-bp-progress-val" wx:if="{{badge.target > 1}}">进度 {{badge.current}}/{{badge.target}} · 还差 {{badge.target - badge.current}}</text>
+              <text class="pf-bp-progress-val" wx:else>暂未达成 · 期待你的高光时刻</text>
             </view>
             <view class="pf-bp-unlock-line" wx:else><text>已点亮 · 战绩为证</text></view>
           </view>
@@ -348,7 +356,7 @@
       </view>
       <scroll-view class="pf-sp-scroll" scroll-y="true">
         <view class="pf-sp-lead">
-          <text class="pf-sp-lead-text">得闲开台是一只纯积分记分工具，唔涉及任何金钱往来。下面讲清楚我们收集什么、点样用，同埋希望大家点样好好用。</text>
+          <text class="pf-sp-lead-text">打牌计分-双發是一款纯积分记分工具，不涉及任何金钱往来。下面说明我们收集哪些信息、如何使用，以及使用规范。</text>
         </view>
         <view class="pf-sp-section" wx:for="{{safetySections}}" wx:for-item="sec" wx:key="title">
           <view class="pf-sp-h">
@@ -356,7 +364,7 @@
           </view>
           <text class="pf-sp-p" wx:for="{{sec.items}}" wx:for-item="line" wx:key="*this">{{line}}</text>
         </view>
-        <text class="pf-sp-updated">本守则更新于 2026年9月18日 · 得闲开台</text>
+        <text class="pf-sp-updated">本守则更新于 2026年11月29日 · 打牌计分-双發</text>
       </scroll-view>
     </view>
   </view>

@@ -22,7 +22,7 @@
     "navigationStyle": "custom",
     "backgroundTextStyle": "dark",
     "navigationBarBackgroundColor": "#f4f7f4",
-    "navigationBarTitleText": "得闲开台",
+    "navigationBarTitleText": "打牌计分-双發",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f4f7f4"
   },
@@ -40,13 +40,13 @@
       },
       {
         "pagePath": "pages/leaderboard/leaderboard",
-        "text": "雀友榜",
+        "text": "好友榜",
         "iconPath": "assets/tabbar/tab-leaderboard-default.png",
         "selectedIconPath": "assets/tabbar/tab-leaderboard-active.png"
       },
       {
         "pagePath": "pages/history/history",
-        "text": "翻记录",
+        "text": "战绩",
         "iconPath": "assets/tabbar/tab-history-default.png",
         "selectedIconPath": "assets/tabbar/tab-history-active.png"
       },

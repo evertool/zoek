@@ -420,7 +420,7 @@ Page({
   dateText(ts) {
     var d = util.toDate(ts)
     if (!d) return ''
-    return (d.getMonth() + 1) + '月' + d.getDate() + '日 已散台'
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 已结束'
   },
 
   onLegendTap(e) {
@@ -701,7 +701,7 @@ Page({
   onShareAppMessage() {
     var title = this.data.detail && this.data.detail.gameName
       ? '「' + this.data.detail.gameName + '」积分走势与战局复盘'
-      : '得闲开台 — 积分走势与战局复盘'
+      : '打牌计分-双發 — 积分走势与战局复盘'
     return {
       title: title,
       path: '/pages/game-chart/game-chart?game_id=' + this.data.gameID
@@ -711,7 +711,7 @@ Page({
   onShareTimeline() {
     var title = this.data.detail && this.data.detail.gameName
       ? '「' + this.data.detail.gameName + '」积分走势与战局复盘'
-      : '得闲开台 — 积分走势与战局复盘'
+      : '打牌计分-双發 — 积分走势与战局复盘'
     return {
       title: title,
       query: 'game_id=' + this.data.gameID

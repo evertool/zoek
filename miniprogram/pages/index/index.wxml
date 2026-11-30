@@ -14,7 +14,7 @@
       <view class="create-card anim-fade-up delay-2" bindtap="goCreate">
         <view class="create-card-top">
           <view class="create-info">
-            <view class="create-title">一键快速开台</view>
+            <view class="create-title">一键快速开局</view>
             <view class="create-desc">无需复杂设置 · 扫码秒速入座</view>
           </view>
           <view class="create-icon">
@@ -42,9 +42,9 @@
         <!-- 锁局模式专属：单行一体式抽水胶囊栏（选填，默认每局2分，输入总分实时显示局数与每局抽分） -->
         <view class="create-rake-box" wx:if="{{selectedMode === 'round'}}" catchtap="stopPropagation">
           <view class="create-rake-row">
-            <text class="create-rake-title">抽水</text>
+            <text class="create-rake-title">茶水费</text>
             <view class="create-rake-pill create-rake-pill-target">
-              <input class="create-rake-input" type="number" maxlength="4" placeholder="不抽可不填" placeholder-class="create-rake-placeholder" value="{{rakeTargetInput}}" bindinput="onRakeTargetInput" />
+              <input class="create-rake-input" type="number" maxlength="4" placeholder="不设可不填" placeholder-class="create-rake-placeholder" value="{{rakeTargetInput}}" bindinput="onRakeTargetInput" />
               <text class="create-rake-unit">分</text>
             </view>
             <view class="create-rake-pill create-rake-pill-per">
@@ -55,13 +55,13 @@
           </view>
           <view class="create-rake-preview" wx:if="{{rakeTarget > 0}}">
             <text class="create-rake-preview-badge">自动计算</text>
-            <text class="create-rake-preview-text">预计抽 <text class="create-rake-preview-num">{{rakeEstRounds}}</text> 局 · 每局抽 <text class="create-rake-preview-num">{{rakeEffectivePerRound}}</text> 分（赢最多被抽，抽满即止）</text>
+            <text class="create-rake-preview-text">预计计 <text class="create-rake-preview-num">{{rakeEstRounds}}</text> 局 · 每局计 <text class="create-rake-preview-num">{{rakeEffectivePerRound}}</text> 分（赢分最多者出，满额即止）</text>
           </view>
         </view>
         <view class="create-btn-wrap">
           <view class="create-btn">
             <image class="create-btn-icon" src="/assets/icons/stepper-plus-on-primary.svg" mode="aspectFit" />
-            <text class="create-btn-text">即刻开台</text>
+            <text class="create-btn-text">立即开局</text>
           </view>
         </view>
       </view>
@@ -101,14 +101,14 @@
                     <image class="seat-avatar seat-avatar-empty" src="/assets/icons/table-seat-empty-user.svg" mode="aspectFit" />
                     <image class="seat-wind-svg seat-wind-{{player.windClass}}" src="/assets/icons/seat-wind-{{player.windClass}}.svg" mode="aspectFit" wx:if="{{player.windClass}}" />
                   </view>
-                  <text class="seat-name text-secondary">差只脚</text>
-                  <view class="seat-score seat-score-pending">等紧你</view>
+                  <text class="seat-name text-secondary">空位</text>
+                  <view class="seat-score seat-score-pending">待入座</view>
                 </block>
               </view>
             </view>
             <view class="game-card-actions" wx:if="{{item.canInvite}}">
               <button class="game-action-btn game-action-secondary game-action-share" open-type="share" catchtap="onCardInvite" data-id="{{item.game_id}}">
-                <image class="game-action-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" /><text>吹鸡</text>
+                <image class="game-action-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" /><text>邀请好友</text>
               </button>
             </view>
           </view>
@@ -116,8 +116,8 @@
 
         <view class="empty-card anim-fade-up delay-4" wx:if="{{games.length === 0 && !loading}}">
           <view class="empty-icon-wrap"><text class="empty-icon-symbol">闲</text></view>
-          <view class="empty-text">未有进行中嘅牌局</view>
-          <view class="text-secondary" style="margin-top: 8rpx;">点击上方开台开始新的牌局</view>
+          <view class="empty-text">暂无进行中的牌局</view>
+          <view class="text-secondary" style="margin-top: 8rpx;">点击上方按钮开始新的牌局</view>
         </view>
       </block>
 

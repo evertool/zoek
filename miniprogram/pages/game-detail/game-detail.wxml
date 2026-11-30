@@ -80,7 +80,7 @@
                 <view class="gd-flow-round-tag" wx:if="{{item.roundText}}"><text>{{item.roundText}}</text></view>
                 <text class="gd-flow-sub">{{item.subText}}</text>
                 <block wx:if="{{item.tags.length}}">
-                  <view class="gd-flow-tag {{tag === '抽水' ? 'gd-flow-tag-rake' : ''}}" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this"><text>{{tag}}</text></view>
+                  <view class="gd-flow-tag {{tag === '茶水费' ? 'gd-flow-tag-rake' : ''}}" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this"><text>{{tag}}</text></view>
                 </block>
               </view>
             </view>
@@ -104,7 +104,7 @@
     <view class="gd-error" wx:if="{{loadError}}">
       <image class="gd-error-icon" src="/assets/icons/sys-info-circle.svg" mode="aspectFit" />
       <text class="gd-error-text">{{loadErrorMsg}}</text>
-      <text class="gd-error-sub">只有同台雀友先可以睇到呢份记录</text>
+      <text class="gd-error-sub">仅同桌好友可以查看这份记录</text>
       <view class="gd-error-actions">
         <view class="gd-error-btn" bindtap="loadDetail"><text>重试</text></view>
         <view class="gd-error-btn gd-error-btn-ghost" bindtap="goHome"><text>返回首页</text></view>

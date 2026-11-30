@@ -2,7 +2,7 @@
   "usingComponents": {
     "profile-sheet": "/components/profile-sheet/profile-sheet"
   },
-  "navigationBarTitleText": "入台",
+  "navigationBarTitleText": "加入房间",
   "navigationBarBackgroundColor": "#FFF8EF",
   "navigationBarTextStyle": "black",
   "backgroundColor": "#FFF8EF"

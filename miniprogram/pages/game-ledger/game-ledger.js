@@ -57,14 +57,14 @@ Page({
         var lockedText = ''
         if (r.locked_at) {
           var d = util.toDate(r.locked_at)
-          lockedText = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + ' 鎖定'
+          lockedText = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + ' 锁定'
         }
         return {
           roundId: r.round_id,
           roundNumber: r.round_number,
           tileTag: TILE_TAGS[r.round_number] || r.round_number + '筒',
           desc: '第 ' + r.round_number + ' 局 · ' + desc,
-          metaText: lockedText + (losers.length === 1 ? ' · ' + losers[0].nickname + '出銃' : zero ? ' · 海底無牌' : ' · 三家賠付'),
+          metaText: lockedText + (losers.length === 1 ? ' · ' + losers[0].nickname + '点炮' : zero ? ' · 海底无牌' : ' · 三家赔付'),
           subs: subs.map(s => ({
             ...s,
             scoreClass: s.score > 0 ? 'text-positive' : (s.score < 0 ? 'text-negative' : 'text-secondary'),
@@ -107,11 +107,11 @@ Page({
     var champion = players.slice().sort(function(a, b) { return b.total_score - a.total_score })[0]
     if (champion) {
       awards.push({
-        icon: '👑', name: '本台冠军', winner: champion.nickname,
+        icon: '👑', name: '本场冠军', winner: champion.nickname,
         detail: (champion.total_score > 0 ? '+' : '') + champion.total_score + '分', hero: true
       })
     }
-    // 单局食大茶饭：全场单局最高得分
+    // 单局最高分：全场单局最高得分
     var best = { score: -1, nickname: '', round: 0 }
     rounds.forEach(function(r) {
       r.subs.forEach(function(s) {
@@ -119,7 +119,7 @@ Page({
       })
     })
     if (best.score > 0) {
-      awards.push({ icon: '⚡', name: '单局食大茶饭', winner: best.nickname, detail: '+' + best.score + '分 (第' + best.round + '局)' })
+      awards.push({ icon: '⚡', name: '单局最高分', winner: best.nickname, detail: '+' + best.score + '分 (第' + best.round + '局)' })
     }
     // 稳如泰山：最长连续不败（≥0）局数
     var streaks = {}

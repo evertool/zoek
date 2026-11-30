@@ -299,7 +299,7 @@ Page({
         if (Number(d.locked_by_user_id) !== Number(app.globalData.userID)) {
           this.playDingSound()
           wx.showToast({
-            title: (d.locked_by_nickname || '雀友') + ' 拍钟锁局！第' + (d.locked_round_number || 1) + '局已锁定',
+            title: (d.locked_by_nickname || '牌友') + ' 拍钟锁局！第' + (d.locked_round_number || 1) + '局已锁定',
             icon: 'none'
           })
         }
@@ -456,7 +456,7 @@ Page({
       return {
         seat: seatNum,
         wind: WINDS[idx],
-        nickname: sp ? sp.nickname : '等脚',
+        nickname: sp ? sp.nickname : '空位',
         player: sp,
         avatarInitial: sp && sp.nickname ? sp.nickname.slice(0, 1) : '',
         avatarColor: sp ? sp.avatarColor : '',
@@ -552,20 +552,20 @@ Page({
         var isRake = a.adjustment_type === 'rake'
         var fromId = Number(a.from_player_id)
         var toId = Number(a.to_player_id)
-        var from = infoByPlayer[fromId] || { name: '雀友', avatar: '' }
-        var to = infoByPlayer[toId] || { name: '雀友', avatar: '' }
+        var from = infoByPlayer[fromId] || { name: '牌友', avatar: '' }
+        var to = infoByPlayer[toId] || { name: '牌友', avatar: '' }
         var outgoing = fromId === myPlayerID
         var incoming = !isRake && (toId === myPlayerID)
         var mine = outgoing || incoming
         // 头像取「→ 左边的人」（出分方）：如「我 → B」显示我的头像
         var peer = from
-        // 文案统一「A → B」，自己显示为「我」；抽水记录显示为「A → 抽水」
+        // 文案统一「A → B」，自己显示为「我」；茶水费记录显示为「A → 茶水费」
         var fromName = outgoing ? '我' : from.name
-        var toName = isRake ? '抽水' : (incoming ? '我' : to.name)
+        var toName = isRake ? '茶水费' : (incoming ? '我' : to.name)
         var roundNum = Number(a.round_number) || 0
         var baseTags = scoreTags.labelsOf(a.tags)
         if (isRake) {
-          baseTags = ['抽水'].concat(baseTags)
+          baseTags = ['茶水费'].concat(baseTags)
         }
         return {
           id: a.id || idx,
@@ -685,7 +685,7 @@ Page({
     // 那边是另一套 baseURL，联调时会很迷惑。后端会白名单校验。
     var envVersion = (app.globalData && app.globalData.envVersion) || 'release'
     api.getBinary('/games/' + this.data.gameID + '/qrcode?env_version=' + encodeURIComponent(envVersion), {
-      errMsg: '台码生成失败'
+      errMsg: '房码生成失败'
     }).then(function(buf) {
       if (!buf || !buf.byteLength) throw new Error('empty qrcode')
       // 优先写临时文件：<image src> 可直接读本地路径，且避免 base64 撑大 setData
@@ -742,7 +742,7 @@ Page({
     // 规则约束：不考虑流局，无积分记录不可锁局（仍播放拍钟叮声反馈）
     if (!this.data.hasRoundScores) {
       this.playDingSound()
-      this.showToast('今局仲未有流水')
+      this.showToast('本局还没有记分记录')
       return
     }
 
@@ -975,7 +975,7 @@ Page({
   // 自定义顶部 toast 会同时出现两个）。
   ensureActive() {
     if (!this.data.dissolved) return true
-    this.showToast('散咗台啦！')
+    this.showToast('牌局已结束！')
     return false
   },
 
@@ -997,7 +997,7 @@ Page({
     // 自己的座位：退出牌台（离座 → 有流水账单就得走「结束散台」结算）
     if (seatInfo.player.isSelf) {
       if (this.hasLedger()) {
-        this.showToast('你点自己做咩呢？')
+        this.showToast('已有记分记录，请点击顶部「结束」结算')
         return
       }
       this.confirmLeave()
@@ -1013,12 +1013,12 @@ Page({
     })
   },
 
-  // ── 退出牌台（长按自己的座位）──
+  // ── 退出房间（长按自己的座位）──
   confirmLeave() {
     var self = this
     wx.showModal({
-      title: '退出牌台',
-      content: '确定要退出这张牌台吗？退出后座位会让出来给其他雀友。',
+      title: '退出房间',
+      content: '确定要退出这个房间吗？退出后座位会让出来给其他牌友。',
       confirmText: '退出',
       confirmColor: '#c0392b',
       success: function(res) {
@@ -1033,18 +1033,18 @@ Page({
     api.post('/games/' + this.data.gameID + '/leave', {}, { silent: true }).then(res => {
       this._leaving = false
       this.stopPolling()
-      this.showToast((res && res.message) || '已退出牌台')
+      this.showToast((res && res.message) || '已退出房间')
       // 不要在页面栈里 back —— 扫码/分享进来的页面栈只有一层
       setTimeout(function() { wx.reLaunch({ url: '/pages/index/index' }) }, 1200)
     }).catch(err => {
       this._leaving = false
-      this.showToast((err && err.message) || '退台失败，请重试')
+      this.showToast((err && err.message) || '退出失败，请重试')
     })
   },
 
-  // ── 移出牌台（台主在换位弹窗里点「移出」）──
-  // 换位弹窗对台主多出这个入口：长按他人座位现在一律是「申请换位」，
-  // 移出属于离座动作，所以要受「有流水账单必须结束散台结算」限制。
+  // ── 移出房间（房主在换位弹窗里点「移出」）──
+  // 换位弹窗对房主多出这个入口：长按他人座位现在一律是「申请换位」，
+  // 移出属于离座动作，所以要受「有流水账单必须结束结算」限制。
   kickFromSwapModal() {
     if (!this.data.isOwner) return
     var seat = this.data.swapTargetSeat
@@ -1052,18 +1052,18 @@ Page({
     if (!seat || !name) return
     this.setData({ showSwapModal: false })
     if (this.hasLedger()) {
-      this.showToast('已有流水账单，要用「结束散台」结算')
+      this.showToast('已有流水账单，请点击顶部「结束」结算')
       return
     }
     this.confirmKick(seat, name)
   },
 
-  // ── 移出牌台确认弹窗 ──
+  // ── 移出房间确认弹窗 ──
   confirmKick(seat, nickname) {
     var self = this
     wx.showModal({
-      title: '移出牌台',
-      content: '确定把「' + nickname + '」请出这张牌台吗？座位会腾出来给其他雀友。',
+      title: '移出房间',
+      content: '确定把「' + nickname + '」移出房间吗？座位会腾出来给其他牌友。',
       confirmText: '移出',
       confirmColor: '#c0392b',
       success: function(res) {
@@ -1077,7 +1077,7 @@ Page({
     this._kicking = true
     api.post('/games/' + this.data.gameID + '/kick', { target_seat: seat }, { silent: true }).then(res => {
       this._kicking = false
-      this.showToast((res && res.message) || '已移出牌台')
+      this.showToast((res && res.message) || '已移出房间')
       this.loadGame()
     }).catch(err => {
       this._kicking = false
@@ -1085,13 +1085,13 @@ Page({
     })
   },
 
-  // 轮询发现自己已不在台上（被台主移出）→ 提示并回首页。
+  // 轮询发现自己已不在桌（被房主移出）→ 提示并回首页。
   // 只执行一次，避免每次轮询都弹提示。
   handleRemoved() {
     if (this._removedHandled) return
     this._removedHandled = true
     this.stopPolling()
-    this.showToast('你已经被移出牌台')
+    this.showToast('你已被移出房间')
     setTimeout(function() { wx.reLaunch({ url: '/pages/index/index' }) }, 1500)
   },
 
@@ -1253,7 +1253,7 @@ Page({
 
   /** 呼叫雀友：分享房间链接给微信好友 */
   onShareAppMessage() {
-    var title = '开台差你一个，快啲入来！'
+    var title = '打牌差你一个，快来入座！'
     // 座位邀请：这次分享从哪个空位发起（用完即清，台码/底部按钮的全桌邀请不带 seat）
     var seat = this._inviteSeat || 0
     this._inviteSeat = 0
@@ -1301,8 +1301,8 @@ Page({
 
   doCancel() {
     wx.showModal({
-      title: '取消开台',
-      content: '确定要取消这个牌台吗？',
+      title: '取消牌局',
+      content: '确定要取消这场牌局吗？',
       confirmColor: '#B33A3A',
       success: (res) => {
         if (res.confirm) {
@@ -1325,8 +1325,8 @@ Page({
 
   doEnd() {
     wx.showModal({
-      title: '散台',
-      content: '确定要散台吗？结束后进入记录详情。',
+      title: '结束牌局',
+      content: '确定要结束本场牌局吗？结束后进入战绩详情。',
       success: (res) => {
         if (res.confirm) {
           api.post('/games/' + this.data.gameID + '/end', {
@@ -1335,14 +1335,14 @@ Page({
             this._leaving = true
             this.closeRoomWS()
             this.stopPolling()
-            // 一点流水都没有的台：后端直接删掉房间（没有账可结），记录详情已不存在，
+            // 一点流水都没有的房间：后端直接删掉房间（没有账可结），记录详情已不存在，
             // 回首页而不是跳一个 404 的详情页
             if (res2 && res2.dissolved) {
-              wx.showToast({ title: res2.message || '牌桌已散', icon: 'none' })
+              wx.showToast({ title: res2.message || '房间已解散', icon: 'none' })
               setTimeout(function() { wx.reLaunch({ url: '/pages/index/index' }) }, 900)
               return
             }
-            wx.showToast({ title: '已散台', icon: 'success' })
+            wx.showToast({ title: '牌局已结束', icon: 'success' })
             wx.redirectTo({ url: '/pages/game-detail/game-detail?game_id=' + this.data.gameID })
           })
         }
@@ -1362,7 +1362,7 @@ Page({
     var pid = Number(ds.pid) || 0
     if (!ds.pos || !pid) return
     if (pid === this.myPlayerID()) {
-      this.showToast('道具只能送俾其他人')
+      this.showToast('道具只能送给其他牌友')
       return
     }
     this.setData({
@@ -1655,8 +1655,8 @@ Page({
         'fx.kick.hit': true,
         'fx.banner': {
           on: true,
-          title: '大力踢！哎呀！踢咗【' + name + '】一脚！',
-          desc: '识做啦，猛咁踢脚喇！'
+          title: '桌下轻踢！哎呀！踢了【' + name + '】一脚！',
+          desc: '懂事点，快出牌啦！'
         }
       })
       that.vibrate(true)

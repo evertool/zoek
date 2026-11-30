@@ -29,9 +29,9 @@ Page({
     result: '',
     resultTabs: [
       { label: '全部', value: '' },
-      { label: '赢', value: 'win' },
-      { label: '和', value: 'draw' },
-      { label: '输', value: 'lose' }
+      { label: '胜', value: 'win' },
+      { label: '平', value: 'draw' },
+      { label: '负', value: 'lose' }
     ],
     overviewLabel: '全部概览',
     navPadding: 0
@@ -145,7 +145,7 @@ Page({
 
   // 把接口数据转成视图字段
   decorate(g) {
-    var resultMap = { win: '赢', draw: '和', lose: '输' }
+    var resultMap = { win: '胜', draw: '平', lose: '负' }
     var duration = '—'
     if (g.duration_minutes > 0) {
       duration = g.duration_minutes >= 60
@@ -173,7 +173,7 @@ Page({
       roundLosses: roundLosses,
       roundDraws: roundDraws,
       playersText: (g.players || []).filter(function(p) { return !p.is_me }).map(function(p) { return p.nickname }).join('、') || '—',
-      resultText: myScore > 0 ? '赢' : (myScore < 0 ? '输' : (resultMap[g.result] || '和')),
+      resultText: myScore > 0 ? '胜' : (myScore < 0 ? '负' : (resultMap[g.result] || '平')),
       has_adjustment: g.has_adjustment || false,
       footerText: '已平账',
       detailText: '查看详细账单'
@@ -223,7 +223,7 @@ Page({
   },
 
   statusText(status) {
-    var map = { forming: '等紧人', active: '进行中', ended: '已散台', cancelled: '已取消' }
+    var map = { forming: '组桌中', active: '进行中', ended: '已结束', cancelled: '已取消' }
     return map[status] || status
   },
 

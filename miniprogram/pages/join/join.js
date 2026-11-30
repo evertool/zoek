@@ -100,7 +100,7 @@ Page({
     }
     if (err && err.code === 'ALREADY_IN_GAME') {
       // 房间互斥：已在别的牌台，引导回去
-      this.setData({ loading: false, joining: false, inGameId: err.game_id || 0, error: err.message || '你已有一张进行中的牌台' })
+      this.setData({ loading: false, joining: false, inGameId: err.game_id || 0, error: err.message || '你已有一个进行中的房间' })
       return
     }
     const msg = (err && err.message) || '加入失败'
@@ -142,7 +142,7 @@ Page({
 
   onProfileClose() {
     // 用户拒绝完善：停在当前页给说明 + 重开入口，不骚扰
-    this.setData({ profileSheet: false, profileBlocked: true, error: '入台前请先完善头像昵称，方便雀友认得你' })
+    this.setData({ profileSheet: false, profileBlocked: true, error: '加入房间前请先完善头像昵称，方便牌友认识你' })
   },
 
   /** 失败态里重新打开完善弹窗 */

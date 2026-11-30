@@ -6,7 +6,7 @@
       <view class="ps-title">完善资料</view>
       <view class="ps-close" bindtap="onClose">✕</view>
     </view>
-    <view class="ps-sub">开台之前，先俾雀友认得你</view>
+    <view class="ps-sub">开局前，先让牌友认识你</view>
 
     <view class="ps-avatar-wrap">
       <button class="ps-avatar-btn" style="width:144rpx;height:144rpx;padding:0;margin:0;" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
@@ -23,6 +23,6 @@
     <button class="ps-save {{!tempAvatar || !tempNickname ? 'ps-save-disabled' : ''}}" bindtap="doSave" disabled="{{!tempAvatar || !tempNickname}}">保存并继续</button>
     <button class="ps-later" bindtap="onClose">暂不完善</button>
 
-    <view class="ps-foot">头像昵称仅雀友可见</view>
+    <view class="ps-foot">头像昵称仅同桌牌友可见</view>
   </view>
 </view>

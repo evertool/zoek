@@ -79,7 +79,7 @@
       <!-- 底部动作 -->
       <view class="gl-actions">
         <view class="btn-secondary gl-actions-back" bindtap="goBack"><text>← 返回手帐</text></view>
-        <view class="btn-primary gl-actions-rematch" bindtap="rematch"><text>⟳ 原班雀友再开一局</text></view>
+        <view class="btn-primary gl-actions-rematch" bindtap="rematch"><text>⟳ 原班牌友再开一局</text></view>
       </view>
     </block>
 

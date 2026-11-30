@@ -24,7 +24,7 @@
             <view class="gc-round-tag">{{detail.flowText}}</view>
           </view>
           <view class="gc-diff">
-            <text class="gc-diff-label">{{isRoundMode ? '抽水' : '校对差额'}}</text>
+            <text class="gc-diff-label">{{isRoundMode ? '茶水费' : '校对差额'}}</text>
             <text class="gc-diff-val">{{diffText}}</text>
           </view>
         </view>

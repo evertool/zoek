@@ -56,7 +56,7 @@ function request(method, path, data = {}, opts = {}) {
       },
       fail: (err) => {
         if (!opts.silent) {
-          wx.showToast({ title: '服务器出咗啲问题', icon: 'none' })
+          wx.showToast({ title: '服务器开小差了，请稍后重试', icon: 'none' })
         }
         reject(err)
       }
@@ -122,7 +122,7 @@ function getBinary(path, opts = {}) {
         reject(err)
       },
       fail: (err) => {
-        if (!opts.silent) wx.showToast({ title: '服务器出咗啲问题', icon: 'none' })
+        if (!opts.silent) wx.showToast({ title: '服务器开小差了，请稍后重试', icon: 'none' })
         reject(err)
       }
     })

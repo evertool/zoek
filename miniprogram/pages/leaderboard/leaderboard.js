@@ -109,7 +109,7 @@ Page({
       best_streak: has ? (mine.best_streak || 0) : 0,
       best_score: has ? (mine.best_score || 0) : 0,
       total_score: has ? (mine.total_score || 0) : 0,
-      active_text: has ? '本周期活跃 · 雀艺渐入佳境' : '暂无满4人同台局'
+      active_text: has ? '本周期活跃 · 牌技渐入佳境' : '暂无满4人同桌局'
     }
   },
 
@@ -174,14 +174,14 @@ Page({
         return { gameId: games[0].game_id }
       }
       return api.post('/games', { name: '', request_id: api.genRequestID() }).then(created => {
-        wx.showToast({ title: '已为你开好新台', icon: 'success' })
+        wx.showToast({ title: '已为你创建新房间', icon: 'success' })
         return { gameId: created.game_id, inviteToken: created.invite_token }
       })
     }).catch(err => {
       if (err && err.code === 'ALREADY_IN_GAME' && err.game_id) {
         return { gameId: err.game_id }
       }
-      wx.showToast({ title: (err && err.message) || '开台失败，请重试', icon: 'none' })
+      wx.showToast({ title: (err && err.message) || '创建房间失败，请重试', icon: 'none' })
       return null
     }).then(game => {
       this._preparing = false
@@ -194,11 +194,11 @@ Page({
     return ready.then(game => {
       if (game && game.gameId) {
         return {
-          title: '走起！开咗张台，就等你喇',
+          title: '走起！房间已开，就等你了',
           path: '/pages/join/join?invite_token=' + (game.inviteToken || game.gameId)
         }
       }
-      return { title: '得闲开台 — 粤式麻雀记分助手', path: '/pages/index/index' }
+      return { title: '打牌计分-双發 — 好友打牌计分记账神器', path: '/pages/index/index' }
     })
   },
 

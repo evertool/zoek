@@ -44,6 +44,6 @@
   </view>
 
   <view class="action-bar safe-bottom">
-    <button class="btn-primary" bindtap="goSettlement">睇翻记录</button>
+    <button class="btn-primary" bindtap="goSettlement">查看战绩</button>
   </view>
 </view>

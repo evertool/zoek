@@ -55,12 +55,12 @@ Page({
     bpScrollInto: '',
     vibrateEnabled: true, // 震动提醒（默认开，storage 可关）
     voiceEnabled: false, // 得分语音播报（默认关，storage 可开）
-    voiceTone: 'female_yue', // 配音音色（默认女声粤语）
+    voiceTone: 'female_mandarin', // 配音音色（默认女声普通话）
     // 三选一的文案；key 与 utils/prefs.js 的 TONES、后端 handler/tts.go 的 ttsVoices 对齐
     voiceTones: [
-      { key: 'female_yue', label: '女声粤语' },
       { key: 'female_mandarin', label: '女声普语' },
-      { key: 'male_mandarin', label: '男声普语' }
+      { key: 'male_mandarin', label: '男声普语' },
+      { key: 'female_yue', label: '女声粤语' }
     ],
     showPrefsPanel: false,
     showSafetyPanel: false,
@@ -69,15 +69,15 @@ Page({
       {
         title: '一、关于本工具',
         items: [
-          '「得闲开台」由佛山数匠科技开发，是一款供雀友自行记分、查看战绩的休闲娱乐工具。所有积分只是屏幕上的数字，不具备任何货币价值，亦不可兑换现金、实物或其他利益。'
+          '「打牌计分-双發」由佛山数匠科技开发，是一款供牌友自行记分、查看战绩的休闲娱乐工具。所有积分只是屏幕上的数字，不具备任何货币价值，亦不可兑换现金、实物或其他利益。'
         ]
       },
       {
         title: '二、我们收集的信息',
         items: [
           '1. 微信登录凭证（OpenID）：用于识别你的账号；',
-          '2. 头像与昵称：仅在你主动授权后获取，用于牌台展示与排名；',
-          '3. 牌局数据：开台、入台、座位、转分记录、结算结果与时间；',
+          '2. 头像与昵称：仅在你主动授权后获取，用于牌桌展示与排名；',
+          '3. 牌局数据：建房、入座、座位、转分记录、结算结果与时间；',
           '4. 偏好设置：语音播报、音色、震动等，只保存在你本机，不会上传。'
         ]
       },
@@ -91,9 +91,9 @@ Page({
       {
         title: '四、信息展示范围',
         items: [
-          '头像、昵称、段位与战绩：仅对与你同过台的雀友可见；',
-          '牌局明细：仅本台成员可见。',
-          '你可以在「雀友黑名单与隐藏」里管理不想同台或不想被看到战绩的雀友。'
+          '头像、昵称、段位与战绩：仅对与你同过桌的牌友可见；',
+          '牌局明细：仅本局成员可见。',
+          '你可以在「牌友黑名单与隐藏」里管理不想同桌或不想被看到战绩的牌友。'
         ]
       },
       {
@@ -110,8 +110,8 @@ Page({
         title: '六、行为守则',
         items: [
           '1. 本工具纯属休闲娱乐，严禁以任何形式进行赌博、押注或金钱结算；',
-          '2. 请勿在牌台内发布违法、暴力、色情、辱骂或其他不良信息；',
-          '3. 尊重同台雀友，友善交流，请勿恶意刷分或干扰他人；',
+          '2. 请勿在房间内发布违法、暴力、色情、辱骂或其他不良信息；',
+          '3. 尊重同桌牌友，友善交流，请勿恶意刷分或干扰他人；',
           '4. 发现违规行为，可通过黑名单屏蔽，并向我们举报。'
         ]
       },
@@ -132,8 +132,8 @@ Page({
       {
         title: '九、免责声明',
         items: [
-          '积分数据由同台雀友自行录入，仅作娱乐参考，不具备任何法律效力，亦不可作为债权债务凭证。',
-          '请合理安排娱乐时间，切勿沉迷。得闲饮茶，开心最紧要。'
+          '积分数据由同桌牌友自行录入，仅作娱乐参考，不具备任何法律效力，亦不可作为债权债务凭证。',
+          '请合理安排娱乐时间，切勿沉迷，健康娱乐最重要。'
         ]
       },
       {
@@ -165,7 +165,7 @@ Page({
         avatarColor: util.avatarColor(app.globalData.nickname || ''),
         userId: app.globalData.userID ? ('ZK-' + String(app.globalData.userID).padStart(6, '0')) : '',
         // 个性雀风签名：暂无自定义入口时展示品牌默认文案
-        motto: '牌品好，手气自然好 · 得闲多开台',
+        motto: '牌品好，手气自然好 · 开心每一局',
         // 每次进页面都从 storage 重读，避免「改了但显示的是旧值」
         voiceEnabled: prefs.getVoice(),
         vibrateEnabled: prefs.getVibrate()
@@ -202,9 +202,9 @@ Page({
         var ord = STAR_ORDINALS[next - 1] || ('第' + next + '星')
         var hint
         if (inTier >= r.stars_needed) {
-          hint = '再赢 1 场可晋升下一段'
+          hint = '再胜 1 场可晋升下一段'
         } else {
-          hint = '再赢 1 场可点亮' + ord
+          hint = '再胜 1 场可点亮' + ord
         }
         star = {
           label: r.tier_short + ' ' + inTier + '★ → ' + next + '★',
@@ -228,7 +228,7 @@ Page({
     var t = new Date(created).getTime()
     if (isNaN(t)) return ''
     var years = Math.floor((Date.now() - t) / 86400000 / 365.25)
-    return years >= 1 ? ('雀龄 ' + years + '年') : '雀龄 <1年'
+    return years >= 1 ? ('牌龄 ' + years + '年') : '牌龄 <1年'
   },
 
   goRank() {
@@ -487,17 +487,17 @@ Page({
     this.showToast(next ? '震动提醒已开启' : '震动提醒已关闭')
   },
 
-  // 得分语音播报（默认关）。开启时用一句粤语试听当反馈
+  // 得分语音播报（默认关）。开启时用一句普通话试听当反馈
   toggleVoice() {
     var next = !this.data.voiceEnabled
     this.setData({ voiceEnabled: next })
     prefs.setVoice(next)
     this.showToast(next ? '得分语音播报已开启' : '得分语音播报已关闭')
-    if (next) tts.speak('得分语音播报已开启，有人转分我会话你知')
+    if (next) tts.speak('得分语音播报已开启，有人转分我会提醒你')
   },
 
   showBlacklist() {
-    this.showToast('已载入 0 位屏蔽雀友')
+    this.showToast('已载入 0 位屏蔽牌友')
   },
 
   // ── 公平计分与规则公示（安全与隐私守则）面板 ──
@@ -510,7 +510,7 @@ Page({
   },
 
   showAbout() {
-    this.showToast('得闲开台 v1.0.3 (Build 2026)')
+    this.showToast('打牌计分-双發 v1.1.2 (Build 2026)')
   },
 
   showToast(msg) {

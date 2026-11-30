@@ -118,6 +118,8 @@
 .pf-menu-item { display: flex; align-items: center; justify-content: space-between; padding: 32rpx; }
 .pf-menu-item:active { background: #fafafa; }
 .pf-menu-item-slim { padding: 28rpx 32rpx; }
+.pf-menu-btn { width: 100% !important; margin: 0; background: transparent; border: none; border-radius: 0; line-height: inherit; text-align: left; font-weight: normal; box-sizing: border-box; }
+.pf-menu-btn::after { border: none; }
 .pf-menu-slim-label { font-size: 28rpx; font-weight: 500; color: #374151; }
 .pf-menu-left { display: flex; align-items: center; gap: 28rpx; flex: 1; min-width: 0; }
 .pf-menu-icon { width: 80rpx; height: 80rpx; border-radius: 24rpx; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

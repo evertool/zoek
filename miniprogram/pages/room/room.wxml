@@ -15,12 +15,12 @@
     <!-- 还能凑脚就出示台码（拉人入台）：牌局进行中 + 成员没锁 + 未满 4 人，判据见 room.js applyGame -->
     <view class="qr-text-btn" wx:if="{{canInvite}}" bindtap="openQrModal">
       <image class="qr-text-icon" src="/assets/icons/table-qrcode.svg" mode="aspectFit" />
-      <text>台码</text>
+      <text>房码</text>
     </view>
-    <!-- 散台（台主 · 记分中且有流水）：紧挨台码，原底部按钮上收 -->
+    <!-- 结束（房主 · 记分中且有流水）：紧挨房码，原底部按钮上收 -->
     <view class="end-btn" wx:if="{{isOwner && game.status === 'active' && hasScores}}" bindtap="doEnd">
       <image class="end-btn-icon" src="/assets/icons/action-exit.svg" mode="aspectFit" />
-      <text>散台</text>
+      <text>结束</text>
     </view>
   </view>
 
@@ -51,7 +51,7 @@
                 <view class="give-ripple {{fx.giveHit[item.pos] ? 'give-ripple-on' : ''}}"></view>
               </view>
               <view class="seat-meta">
-                <view class="seat-owner-tag" wx:if="{{item.isOwner}}">台主</view>
+                <view class="seat-owner-tag" wx:if="{{item.isOwner}}">房主</view>
                 <text class="seat-name">{{item.player.nickname}}</text>
               </view>
             </view>
@@ -59,16 +59,16 @@
             <!-- 给分：我出分、对方得分（自己那一席不给分；已散台的台不给分） -->
             <view class="give-btn" wx:if="{{!item.isSelf && !dissolved}}" catchtap="openScoringModal"
               data-seat="{{item.seat}}" data-name="{{item.player.nickname}}" data-player-id="{{item.player.player_id}}">
-              <text class="give-btn-plus">＋</text><text>俾分</text>
+              <text class="give-btn-plus">＋</text><text>给分</text>
             </view>
             <!-- <view class="give-btn give-btn-self" wx:elif="{{item.isSelf}}"><text>我</text></view> -->
           </block>
           <block wx:else>
             <image class="seat-empty-ring" src="/assets/icons/table-seat-empty-user.svg" mode="aspectFit" />
-            <text class="seat-empty-text">差只脚</text>
+            <text class="seat-empty-text">待入座</text>
             <view class="invite-btn" hover-class="invite-btn-active">
               <image class="invite-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" />
-              <text>吹鸡</text>
+              <text>邀请</text>
               <button class="invite-hit" open-type="share" data-seat="{{item.seat}}" bindtap="onSeatInviteTap"></button>
             </view>
           </block>
@@ -113,7 +113,7 @@
           <text class="fx-star">⭐</text>
           <text class="fx-star-b">💥</text>
           <text class="fx-star-c">✨</text>
-          <view class="fx-stars-label"><text>嗱嗱声出牌啦，唔好谂咁耐！</text></view>
+          <view class="fx-stars-label"><text>快点出牌啦，别想太久！</text></view>
         </view>
         <!-- 台下猛踢：三重冲击波 + 大脚 + 火花 -->
         <block wx:if="{{fx.kick}}">
@@ -145,7 +145,7 @@
               <text class="p2 {{fx.flower.wither ? 'fx-run' : ''}}">🍂</text>
               <text class="p3 {{fx.flower.wither ? 'fx-run' : ''}}">🍁</text>
             </view>
-            <view class="fx-flower-bubble {{fx.flower.bubble ? 'fx-on' : ''}}"><text>快脆啲，呢铺等住赢！🥀</text></view>
+            <view class="fx-flower-bubble {{fx.flower.bubble ? 'fx-on' : ''}}"><text>快点出牌，这局等着赢！🥀</text></view>
           </view>
         </block>
         <!-- 斟杯靓茶 -->
@@ -161,7 +161,7 @@
             <view class="cup-body">
               <view class="cup-water {{fx.tea.pour ? 'fx-on' : ''}}"><text>茶香</text></view>
             </view>
-            <view class="cup-label"><text>轻啲嚟，手下留情唔好咁狠！</text></view>
+            <view class="cup-label"><text>手下留情，别太狠啦！</text></view>
           </view>
         </block>
         <!-- 丢番茄：抛物线飞行 → 冲击闪光 + 碎块爆散 + 剧震震屏 → 大爆浆糊脸 -->
@@ -178,7 +178,7 @@
             <view class="fx-frag" style="--tx:20rpx;--ty:-180rpx;--rot:90deg;"><view class="fx-frag-stem"></view></view>
             <view class="fx-frag" style="--tx:-40rpx;--ty:170rpx;--rot:-45deg;"><text class="fx-frag-emoji">💥</text></view>
             <image class="fx-tomato-big" src="/assets/icons/fx-tomato-splatter.svg" mode="aspectFit" />
-            <view class="fx-tomato-bubble {{fx.tomato.pos === 'top' ? 'fx-bubble-below' : ''}}"><text>食番茄啦，乱咁出牌！🍅</text></view>
+            <view class="fx-tomato-bubble {{fx.tomato.pos === 'top' ? 'fx-bubble-below' : ''}}"><text>吃个番茄，别乱出牌啦！🍅</text></view>
           </view>
         </block>
         <!-- 给分动画（可多组并行）：每组 = -N 徽章下沉 + 4 枚筹码抛物线飞抵 + 到账浮升 +N -->
@@ -212,9 +212,9 @@
             <text class="round-lock-num">第{{currentRoundNumber || 1}}局</text>
           </view>
           <view class="round-rake-pill {{game.rake_completed ? 'round-rake-pill-done' : ''}}" wx:if="{{game.rake_target > 0}}">
-            <text class="round-rake-total">抽水 {{game.rake_collected || 0}}/{{game.rake_target}}分</text>
+            <text class="round-rake-total">茶水费 {{game.rake_collected || 0}}/{{game.rake_target}}分</text>
             <text class="round-rake-dot">·</text>
-            <text class="round-rake-per">{{isRoundLocked && game.current_round_rake > 0 ? ('本局抽' + game.current_round_rake + '分') : ('每局' + (game.rake_per_round || 2) + '分')}}</text>
+            <text class="round-rake-per">{{isRoundLocked && game.current_round_rake > 0 ? ('本局计' + game.current_round_rake + '分') : ('每局' + (game.rake_per_round || 2) + '分')}}</text>
             <text class="round-rake-done-tag" wx:if="{{game.rake_completed}}">✓ 已完成</text>
           </view>
         </view>
@@ -269,7 +269,7 @@
               <view class="ledger-round-tag" wx:if="{{item.roundText}}"><text>{{item.roundText}}</text></view>
               <text class="ledger-item-sub">{{item.sub}}</text>
               <block wx:if="{{item.tags.length}}">
-                <view class="ledger-tag {{tag === '抽水' ? 'ledger-tag-rake' : ''}}" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this"><text>{{tag}}</text></view>
+                <view class="ledger-tag {{tag === '茶水费' ? 'ledger-tag-rake' : ''}}" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this"><text>{{tag}}</text></view>
               </block>
             </view>
           </view>
@@ -306,7 +306,7 @@
     <view class="qr-modal-card" catchtap="stopPropagation">
       <view class="qr-modal-header">
         <view>
-          <text class="qr-modal-title">出示台码给雀友</text>
+          <text class="qr-modal-title">出示房码给牌友</text>
           <text class="qr-modal-sub">微信扫一扫 · 自动落座未满席位</text>
         </view>
         <view class="modal-close-btn" bindtap="closeQrModal"><text>✕</text></view>
@@ -314,21 +314,21 @@
       <view class="qr-modal-body">
         <view class="qr-modal-loading" wx:if="{{qrLoading}}">
           <view class="room-state-spinner"></view>
-          <text class="qr-modal-tip">台码生成中...</text>
+          <text class="qr-modal-tip">房码生成中...</text>
         </view>
         <image class="qr-modal-img" src="{{qrPath}}" mode="aspectFit" wx:elif="{{qrPath}}" />
         <view class="qr-modal-img-placeholder qr-modal-retry" wx:elif="{{qrError}}" bindtap="retryQRCode">
           <text class="qr-modal-retry-icon">↻</text>
-          <text class="qr-modal-tip">台码生成失败，点击重试</text>
+          <text class="qr-modal-tip">房码生成失败，点击重试</text>
         </view>
         <view class="qr-modal-img-placeholder" wx:else><text>QR</text></view>
         <text class="qr-modal-room" wx:if="{{qrPath}}">房号：{{game.game_id}}</text>
-        <text class="qr-modal-tip" wx:if="{{qrPath}}">永久有效 · 仅限本局同台使用</text>
+        <text class="qr-modal-tip" wx:if="{{qrPath}}">永久有效 · 仅限本局同桌使用</text>
       </view>
       <!-- 呼叫雀友：透明 button 命中层拉起微信分享（与座位「呼叫」同款实现） -->
       <view class="qr-modal-btn" hover-class="qr-modal-btn-active">
         <image class="qr-modal-btn-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" />
-        <text>吹鸡</text>
+        <text>邀请好友</text>
         <button class="qr-modal-btn-hit" open-type="share"></button>
       </view>
     </view>
@@ -403,7 +403,7 @@
       </view>
       <!-- 台主额外入口：长按他人座位现在一律是「申请换位」，移出改从这里进（离座动作，有流水账单需先「结束散台」结算） -->
       <view class="swap-kick-btn" wx:if="{{isOwner}}" bindtap="kickFromSwapModal">
-        <text>移出牌台</text>
+        <text>移出房间</text>
       </view>
     </view>
   </view>
@@ -435,25 +435,25 @@
       <view class="prop-grid">
         <view class="prop-card" data-type="slipper" bindtap="useProp">
           <view class="prop-card-top"><text class="prop-card-emoji">🩴</text><text class="prop-card-tag">物理飞击</text></view>
-          <view><text class="prop-card-name">飞拖鞋</text><text class="prop-card-desc">嗱嗱声出牌啦，唔好谂咁耐！</text></view>
+          <view><text class="prop-card-name">飞拖鞋</text><text class="prop-card-desc">快点出牌啦，别想太久！</text></view>
         </view>
         <view class="prop-card" data-type="tea" bindtap="useProp">
           <view class="prop-card-top"><text class="prop-card-emoji">🍵</text><text class="prop-card-tag">紫砂倾注</text></view>
-          <view><text class="prop-card-name">斟杯靓茶</text><text class="prop-card-desc">轻啲嚟，手下留情唔好咁狠！</text></view>
+          <view><text class="prop-card-name">敬杯好茶</text><text class="prop-card-desc">手下留情，别太狠啦！</text></view>
         </view>
         <view class="prop-card prop-card-hot" data-type="kick" bindtap="useProp">
           <view class="prop-card-top"><text class="prop-card-emoji">🦶</text><text class="prop-card-tag">全桌震颤</text></view>
-          <view><text class="prop-card-name">台下猛踢</text><text class="prop-card-desc">识做啦，猛咁踢脚喇！</text></view>
+          <view><text class="prop-card-name">桌下轻踢</text><text class="prop-card-desc">懂事点，快出牌啦！</text></view>
         </view>
         <view class="prop-card prop-card-warm" data-type="flower" bindtap="useProp">
           <view class="prop-card-top"><text class="prop-card-emoji">🥀</text><text class="prop-card-tag">萧瑟催牌</text></view>
-          <view><text class="prop-card-name">花嘟谢埋</text><text class="prop-card-desc">快脆啲，呢铺等住赢！</text></view>
+          <view><text class="prop-card-name">花都谢了</text><text class="prop-card-desc">快点出牌，这局等着赢！</text></view>
         </view>
         <view class="prop-card prop-card-wide" data-type="dimsum" bindtap="useProp">
           <text class="prop-card-emoji">🍅</text>
           <view style="flex: 1; min-width: 0;">
             <text class="prop-card-name">丢番茄</text>
-            <text class="prop-card-desc">食番茄啦，乱咁出牌！</text>
+            <text class="prop-card-desc">吃个番茄，别乱出牌啦！</text>
           </view>
           <text class="prop-card-tag">番茄暴击</text>
         </view>
@@ -476,10 +476,10 @@
        结束散台已上收到头部台码旁，仅记分中的台主可见 -->
   <view class="room-footer safe-bottom" wx:if="{{game && showFooter}}">
     <view class="foot-btn foot-btn-danger" wx:if="{{isOwner && (game.status === 'forming' || (game.status === 'active' && !hasScores))}}" bindtap="doCancel">
-      <image class="foot-btn-icon" src="/assets/icons/action-exit.svg" mode="aspectFit" /><text class="foot-btn-text">取消开台</text>
+      <image class="foot-btn-icon" src="/assets/icons/action-exit.svg" mode="aspectFit" /><text class="foot-btn-text">取消牌局</text>
     </view>
     <view class="foot-btn" wx:elif="{{game.status === 'ended'}}" bindtap="goRecordDetail">
-      <text class="foot-btn-text">睇翻记录</text>
+      <text class="foot-btn-text">查看战绩</text>
     </view>
   </view>
 </view>

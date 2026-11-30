@@ -641,7 +641,7 @@ func (h *GameHandler) JoinGame(c *gin.Context) {
 		if row, rowErr := h.Store.GetGamePlayerRow(game.ID, userID); rowErr == nil && row != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
 				"code":    errs.ErrGameEnded.Code,
-				"message": "呢张台已经散咗，带你睇返对局记录",
+				"message": "该牌局已结束，为你打开对局记录",
 				"action":  errs.ActionReadOnly,
 				"game_id": game.ID,
 			})

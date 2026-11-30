@@ -56,7 +56,7 @@ Page({
         var windText = p.wind || SEAT_WINDS[(Number(p.seat) || 1) - 1] || ''
         return {
           ...p,
-          nickname: p.nickname || '雀友',
+          nickname: p.nickname || '牌友',
           avatar_url: util.resolveAvatarURL(p.avatar_url || ''),
           avatarColor: util.avatarColor(p.nickname),
           wind: windText,
@@ -85,24 +85,24 @@ Page({
         var isRake = a.adjustment_type === 'rake'
         var fromId = Number(a.from_player_id)
         var toId = Number(a.to_player_id)
-        var from = infoByPlayer[fromId] || { nickname: '雀友', avatarColor: '' }
-        var to = infoByPlayer[toId] || { nickname: '雀友' }
+        var from = infoByPlayer[fromId] || { nickname: '牌友', avatarColor: '' }
+        var to = infoByPlayer[toId] || { nickname: '牌友' }
         var outgoing = fromId === myPlayerID // 我出分
         var incoming = !isRake && (toId === myPlayerID) // 我得分的
         var mine = outgoing || incoming
         var amount = Number(a.amount) || 0
         var delta = mine ? (outgoing ? -amount : amount) : amount
-        // 流水账单不显示 reason，语义交给右边的标签（抽水/自摸/明杠/…）
+        // 流水账单不显示 reason，语义交给右边的标签（茶水费/自摸/明杠/…）
         var time = this.formatHM(a.created_at)
         var roundNum = Number(a.round_number) || 0
         var baseTags = scoreTags.labelsOf(a.tags)
         if (isRake) {
-          baseTags = ['抽水'].concat(baseTags)
+          baseTags = ['茶水费'].concat(baseTags)
         }
         return {
           id: a.id,
           fromLabel: outgoing ? ('我 (' + myNick + ')') : from.nickname,
-          toLabel: isRake ? '抽水' : (incoming ? ('我 (' + myNick + ')') : to.nickname),
+          toLabel: isRake ? '茶水费' : (incoming ? ('我 (' + myNick + ')') : to.nickname),
           fromIsMe: outgoing,
           toIsMe: incoming,
           dirClass: incoming ? 'in' : (outgoing ? 'out' : 'neutral'),
@@ -132,12 +132,12 @@ Page({
         detail: {
           gameName: res.game_name,
           status: res.status,
-          statusText: util.statusText(res.status) || '已散台',
+          statusText: util.statusText(res.status) || '已结束',
           endedText: endedAt
             ? ((endedAt.getMonth() + 1) + '月' + endedAt.getDate() + '日 ' + this.formatHM(res.ended_at) + ' 完结')
             : '',
           isBalanced: players.length > 0 && (sum + totalRake) === 0,
-          sumText: isRoundMode ? ('抽水 ' + totalRake + ' 分') : ('总和 Σ = ' + (sum > 0 ? '+' : '') + sum + ' 分'),
+          sumText: isRoundMode ? ('茶水费 ' + totalRake + ' 分') : ('总和 Σ = ' + (sum > 0 ? '+' : '') + sum + ' 分'),
           flowCount: flow.length,
           players: players
         },
@@ -188,7 +188,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '「' + (this.data.detail ? this.data.detail.gameName : '得闲开台') + '」对局明细',
+      title: '「' + (this.data.detail ? this.data.detail.gameName : '打牌计分-双發') + '」对局明细',
       path: '/pages/history/history'
     }
   }

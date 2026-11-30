@@ -7,11 +7,11 @@ const guard = require('../../utils/guard')
 // 段位品阶表（六段）：图标为设计资产段位 SVG 图标包（rank-1~6 + rank-peak-sheng），
 // 底座色对齐各图标自带底色渐变（iconBg 取渐变起点色）。
 const TIER_ROWS = [
-  { idx: 1, icon: '/assets/icons/rank-1-que.svg',  iconBg: '#eaf0f3', name: '新手雀仔', req: '星需 3 星 · 新晋开台', grade: '青铜级', range: 'I~III段' },
-  { idx: 2, icon: '/assets/icons/rank-2-you.svg',  iconBg: '#e7f5ee', name: '街坊雀友', req: '星需 3 星 · 街坊熟客', grade: '白银级', range: 'I~III段' },
-  { idx: 3, icon: '/assets/icons/rank-3-xia.svg',  iconBg: '#fff3d8', name: '叹茶雀侠', req: '星需 4 星 · 叹茶开台', grade: '黄金级', range: 'I~IV段' },
+  { idx: 1, icon: '/assets/icons/rank-1-que.svg',  iconBg: '#eaf0f3', name: '牌桌新手', req: '星需 3 星 · 初入牌桌', grade: '青铜级', range: 'I~III段' },
+  { idx: 2, icon: '/assets/icons/rank-2-you.svg',  iconBg: '#e7f5ee', name: '常客牌友', req: '星需 3 星 · 牌桌常客', grade: '白银级', range: 'I~III段' },
+  { idx: 3, icon: '/assets/icons/rank-3-xia.svg',  iconBg: '#fff3d8', name: '牌局侠客', req: '星需 4 星 · 逢局必战', grade: '黄金级', range: 'I~IV段' },
   { idx: 4, icon: '/assets/icons/rank-4-shi.svg',  iconBg: '#fce8e0', name: '老练雀师', req: '星需 4 星 · 牌路纯熟', grade: '铂金级', range: 'I~IV段' },
-  { idx: 5, icon: '/assets/icons/rank-5-zong.svg', iconBg: '#f0e8fa', name: '岭南雀宗', req: '星需 6 星 · 手牌自成一派', grade: '皇牌级', range: 'I~V段' },
+  { idx: 5, icon: '/assets/icons/rank-5-zong.svg', iconBg: '#f0e8fa', name: '一代雀宗', req: '星需 6 星 · 牌风自成一派', grade: '皇牌级', range: 'I~V段' },
   { idx: 6, icon: '/assets/icons/rank-6-shen.svg', iconBg: '#fff4c9', name: '无双雀神', req: '累计 50 星晋「至尊·最强雀圣」', grade: '大满贯', range: '全段锁' }
 ]
 
@@ -89,7 +89,7 @@ Page({
   onShareAppMessage() {
     var r = this.data.rank
     return {
-      title: '我的排位段位：' + (r ? r.tier.tier_name : '新手雀仔') + (r && r.streak > 1 ? ' · ' + r.streak + '连赢进行中' : ''),
+      title: '我的排位段位：' + (r ? r.tier.tier_name : '牌桌新手') + (r && r.streak > 1 ? ' · ' + r.streak + '连胜进行中' : ''),
       path: '/pages/rank/rank'
     }
   }

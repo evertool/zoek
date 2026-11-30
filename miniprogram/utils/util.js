@@ -7,7 +7,7 @@ function formatScore(score) {
 
 function statusText(status) {
   const map = {
-    forming: '凑紧脚',
+    forming: '组桌中',
     active: '进行中',
     ended: '已结束',
     expired: '已失效',

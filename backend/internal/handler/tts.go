@@ -73,12 +73,12 @@ const ttsVoiceFemaleYue = 101019
 // ttsVoices 偏好设置里的三种配音 → 腾讯云 VoiceType（都是精品音色，计费同档 0.3 元/万字符）。
 // 音色表：https://cloud.tencent.com/document/product/1073/92668
 var ttsVoices = map[string]int{
-	"female_yue":      ttsVoiceFemaleYue, // 女声·粤语（默认）
-	"female_mandarin": 101001,            // 女声·普通话（智瑜·情感女声）
+	"female_mandarin": 101001,            // 女声·普通话（默认，智瑜·情感女声）
 	"male_mandarin":   101004,            // 男声·普通话（智云·通用男声）
+	"female_yue":      ttsVoiceFemaleYue, // 女声·粤语（智彤·粤语女声）
 }
 
-const ttsVoiceDefault = "female_yue"
+const ttsVoiceDefault = "female_mandarin"
 
 // GetTTS handles GET /api/v1/tts?text=...&voice=female_yue → { audio: <base64 mp3>, codec: "mp3" }.
 // voice 可选：female_yue（默认）/ female_mandarin / male_mandarin，选错或缺省回落默认音色
