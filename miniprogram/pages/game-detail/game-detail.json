@@ -1,4 +1,6 @@
 {
   "navigationStyle": "custom",
-  "usingComponents": {}
+  "usingComponents": {
+    "poster-modal": "/components/poster-modal/poster-modal"
+  }
 }

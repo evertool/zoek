@@ -99,9 +99,13 @@ page { overflow-x: hidden; overscroll-behavior-x: none; }
 .gd-flow-more text { font-size: 24rpx; font-weight: 500; color: var(--outline); }
 
 /* ========== 底部操作栏 ========== */
-/* 底部操作栏：与房间页道具盒同款白卡按钮（底栏本身无底色） */
-.gd-bottom { position: sticky; bottom: 0; z-index: 50; margin-top: auto; padding: 12rpx var(--margin-screen) calc(env(safe-area-inset-bottom) + 8rpx); display: flex; }
+/* 底部操作栏：双按钮并排（白卡走势 + 主色海报） */
+.gd-bottom { position: sticky; bottom: 0; z-index: 50; margin-top: auto; padding: 12rpx var(--margin-screen) calc(env(safe-area-inset-bottom) + 8rpx); display: flex; gap: 20rpx; }
 .gd-chart-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10rpx; height: 88rpx; border-radius: var(--radius-md); background: var(--surface-container-lowest); box-shadow: 0 8rpx 24rpx rgba(11, 28, 48, 0.1); box-sizing: border-box; }
 .gd-chart-btn text { font-size: 26rpx; font-weight: 600; color: var(--on-surface); }
 .gd-chart-btn:active { background: var(--surface-container-low); }
 .gd-chart-icon { width: 32rpx; height: 32rpx; }
+.gd-poster-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10rpx; height: 88rpx; border-radius: var(--radius-md); background: var(--primary); box-shadow: 0 8rpx 24rpx rgba(0, 82, 53, 0.24); box-sizing: border-box; }
+.gd-poster-btn text { font-size: 26rpx; font-weight: 600; color: var(--on-primary); }
+.gd-poster-btn:active { opacity: 0.9; }
+.gd-poster-icon { width: 32rpx; height: 32rpx; }

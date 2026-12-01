@@ -17,6 +17,8 @@ Page({
     capsuleHeight: 32,
     gameID: 0,
     detail: null,
+    posterPayload: null,
+    showPoster: false,
     flow: [],
     flowShown: FLOW_PAGE_SIZE,
     flowPageSize: FLOW_PAGE_SIZE,
@@ -128,18 +130,32 @@ Page({
       var shown = this.data.flowShown || FLOW_PAGE_SIZE
       if (shown > flow.length) shown = flow.length
 
+      var detailObj = {
+        gameName: res.game_name,
+        status: res.status,
+        statusText: util.statusText(res.status) || '已结束',
+        endedText: endedAt
+          ? ((endedAt.getMonth() + 1) + '月' + endedAt.getDate() + '日 ' + this.formatHM(res.ended_at) + ' 完结')
+          : '',
+        isBalanced: players.length > 0 && (sum + totalRake) === 0,
+        sumText: isRoundMode ? ('茶水费 ' + totalRake + ' 分') : ('总和 Σ = ' + (sum > 0 ? '+' : '') + sum + ' 分'),
+        flowCount: flow.length,
+        players: players
+      }
+
       this.setData({
-        detail: {
-          gameName: res.game_name,
-          status: res.status,
-          statusText: util.statusText(res.status) || '已结束',
-          endedText: endedAt
-            ? ((endedAt.getMonth() + 1) + '月' + endedAt.getDate() + '日 ' + this.formatHM(res.ended_at) + ' 完结')
-            : '',
-          isBalanced: players.length > 0 && (sum + totalRake) === 0,
-          sumText: isRoundMode ? ('茶水费 ' + totalRake + ' 分') : ('总和 Σ = ' + (sum > 0 ? '+' : '') + sum + ' 分'),
-          flowCount: flow.length,
-          players: players
+        detail: detailObj,
+        posterPayload: {
+          gameID: this.data.gameID,
+          gameName: detailObj.gameName,
+          endedText: detailObj.endedText,
+          isBalanced: detailObj.isBalanced,
+          isRoundMode: isRoundMode,
+          totalRake: totalRake,
+          sumText: detailObj.sumText,
+          flowCount: detailObj.flowCount,
+          players: players,
+          adjustments: list
         },
         flow: flow,
         flowShown: shown,
@@ -178,6 +194,16 @@ Page({
   /** 积分走势曲线：跳转图表分析页 */
   goChart() {
     wx.navigateTo({ url: '/pages/game-chart/game-chart?game_id=' + this.data.gameID })
+  },
+
+  /** 打开战绩海报预览弹窗 */
+  openPoster() {
+    if (!this.data.posterPayload) return
+    this.setData({ showPoster: true })
+  },
+
+  closePoster() {
+    this.setData({ showPoster: false })
   },
 
   goBack() {

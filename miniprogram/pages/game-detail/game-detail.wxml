@@ -112,11 +112,17 @@
     </view>
   </view>
 
-  <!-- 底部操作栏：积分走势曲线 -->
+  <!-- 底部操作栏：积分走势曲线 + 生成战绩海报 -->
   <view class="gd-bottom" wx:if="{{detail}}">
     <view class="gd-chart-btn" bindtap="goChart">
       <image class="gd-chart-icon" src="/assets/icons/sys-chart-bar.svg" mode="aspectFit" />
       <text>积分走势曲线</text>
     </view>
+    <view class="gd-poster-btn" bindtap="openPoster">
+      <image class="gd-poster-icon" src="/assets/icons/share-poster-on-primary.svg" mode="aspectFit" />
+      <text>生成战绩海报</text>
+    </view>
   </view>
+
+  <poster-modal visible="{{showPoster}}" payload="{{posterPayload}}" bind:close="closePoster" />
 </view>
