@@ -309,6 +309,15 @@ Page({
       }
       return
     }
+    if (msg.type === 'revoke') {
+      var rv = msg.data || {}
+      if (Number(rv.from_player_id) !== this.myPlayerID()) {
+        this.showToast((rv.from_nickname || '牌友') + ' 撤回了转给 ' + (rv.to_nickname || '牌友') + ' 的 ' + (rv.amount || 0) + ' 分')
+      }
+      this.loadGame()
+      this.loadLedger()
+      return
+    }
   },
 
   // 换位弹窗拉取（已有弹窗时不打断用户操作）
@@ -548,8 +557,12 @@ Page({
         return tb - ta
       })
       var isRoundMode = this.data.game && this.data.game.mode !== 'free'
+      var isActive = this.data.game && this.data.game.status === 'active'
+      var curRoundNum = Number(this.data.currentRoundNumber) || 1
+      var curRoundLocked = !!this.data.isRoundLocked
       var ledger = list.map(function(a, idx) {
         var isRake = a.adjustment_type === 'rake'
+        var isRevoked = a.status === 'revoked'
         var fromId = Number(a.from_player_id)
         var toId = Number(a.to_player_id)
         var from = infoByPlayer[fromId] || { name: '牌友', avatar: '' }
@@ -563,6 +576,9 @@ Page({
         var fromName = outgoing ? '我' : from.name
         var toName = isRake ? '茶水费' : (incoming ? '我' : to.name)
         var roundNum = Number(a.round_number) || 0
+        var roundOpen = a.round_status ? (a.round_status === 'open') : (!curRoundLocked && roundNum === curRoundNum)
+        // 仅锁局模式 + 牌局进行中 + 本局未锁 + 本人发起 + 非茶水费 + 已生效才显示撤回按钮（自由模式不开放）
+        var canRevoke = isRoundMode && isActive && !isRake && a.status === 'accepted' && outgoing && roundOpen
         var baseTags = scoreTags.labelsOf(a.tags)
         if (isRake) {
           baseTags = ['茶水费'].concat(baseTags)
@@ -572,13 +588,16 @@ Page({
           avatar: peer.avatar || '',
           peerInitial: (peer.name || '雀')[0],
           desc: fromName + ' → ' + toName,
+          toName: to.name || '牌友',
           roundText: (isRoundMode && roundNum > 0) ? ('第' + roundNum + '局') : '',
           sub: util.formatTime(a.created_at),
-          // 给分标签（抽水/自摸/明杠/…）：code → 中文，仅有值时才渲染（见 wxml 的 ledger-tag）
+          // 给分标签（茶水费/自摸/明杠/…）：code → 中文，仅有值时才渲染（见 wxml 的 ledger-tag）
           tags: baseTags,
           score: mine ? (outgoing ? -a.amount : a.amount) : 0,
           amount: a.amount,
-          mine: mine
+          mine: mine,
+          isRevoked: isRevoked,
+          canRevoke: canRevoke
         }
       })
       // 分页：保留用户已展开的条数，避免轮询刷新后被收起
@@ -627,6 +646,38 @@ Page({
 
   collapseLedger() {
     this.setData({ ledgerShown: LEDGER_PAGE_SIZE })
+  },
+
+  // 锁局模式下本局未锁定前撤回误转分（自由模式不显示入口，后端同步校验拦截）
+  onRevokeAdjustment(e) {
+    if (!this.ensureActive()) return
+    var ds = e.currentTarget.dataset || {}
+    var adjID = Number(ds.id) || 0
+    var amount = Number(ds.amount) || 0
+    var toName = ds.toName || '牌友'
+    if (!adjID || this._revokingId) return
+    var that = this
+    wx.showModal({
+      title: '撤回误转分',
+      content: '确定撤回转给「' + toName + '」的 ' + amount + ' 分吗？撤回后本局与总分将立即恢复，同桌牌友都会收到提示。',
+      confirmText: '确认撤回',
+      confirmColor: '#b33a3a',
+      success: function(res) {
+        if (!res.confirm) return
+        that._revokingId = adjID
+        api.post('/games/' + that.data.gameID + '/adjustments/' + adjID + '/revoke', {}, { silent: true }).then(function(r) {
+          that._revokingId = 0
+          that.showToast((r && r.message) || ('已撤回转给 ' + toName + ' 的 ' + amount + ' 分'))
+          that.loadGame()
+          that.loadLedger()
+        }).catch(function(err) {
+          that._revokingId = 0
+          that.showToast((err && err.message) || '撤回失败，请重试')
+          that.loadGame()
+          that.loadLedger()
+        })
+      }
+    })
   },
 
   // 流水卡片手势：上滑翻下一页，下滑收回到第一页（阈值 50px，纵向位移需大于横向才触发）

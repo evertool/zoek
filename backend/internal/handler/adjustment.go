@@ -46,6 +46,7 @@ type AdjustmentResponse struct {
 	GameID         int64     `json:"game_id"`
 	RoundID        int64     `json:"round_id"`
 	RoundNumber    int       `json:"round_number"`
+	RoundStatus    string    `json:"round_status,omitempty"`
 	FromPlayerID   int64     `json:"from_player_id"`
 	ToPlayerID     int64     `json:"to_player_id"`
 	AdjustmentType string    `json:"adjustment_type"`
@@ -315,12 +316,14 @@ func (h *AdjustmentHandler) ListAdjustments(c *gin.Context) {
 		return
 	}
 
-	// 建立 round_id -> round_number 映射，便于锁局模式流水账单展示「第N局」
+	// 建立 round_id -> round_number / round_status 映射，便于锁局模式流水展示「第N局」与判断是否可撤回
 	var rounds []model.Round
 	_ = h.Store.DB.Where("game_id = ?", gameID).Find(&rounds).Error
 	roundNumByID := make(map[int64]int, len(rounds))
+	roundStatusByID := make(map[int64]string, len(rounds))
 	for _, r := range rounds {
 		roundNumByID[r.ID] = r.RoundNumber
+		roundStatusByID[r.ID] = r.Status
 	}
 
 	result := make([]AdjustmentResponse, 0, len(adjs))
@@ -330,6 +333,7 @@ func (h *AdjustmentHandler) ListAdjustments(c *gin.Context) {
 			GameID:         a.GameID,
 			RoundID:        a.RoundID,
 			RoundNumber:    roundNumByID[a.RoundID],
+			RoundStatus:    roundStatusByID[a.RoundID],
 			FromPlayerID:   a.FromPlayerID,
 			ToPlayerID:     a.ToPlayerID,
 			AdjustmentType: a.AdjustmentType,
@@ -342,4 +346,82 @@ func (h *AdjustmentHandler) ListAdjustments(c *gin.Context) {
 		})
 	}
 	c.JSON(http.StatusOK, gin.H{"adjustments": result})
+}
+
+// RevokeAdjustment handles POST /api/v1/games/:game_id/adjustments/:adjustment_id/revoke
+// 锁局模式下允许发起人在本局未锁定前撤回误转分；自由模式、已锁局或非发起人一律拒绝。
+func (h *AdjustmentHandler) RevokeAdjustment(c *gin.Context) {
+	gameID, err := strconv.ParseInt(c.Param("game_id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, errs.ErrInvalidInput)
+		return
+	}
+	adjID, err := strconv.ParseInt(c.Param("adjustment_id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, errs.ErrInvalidInput)
+		return
+	}
+	userID := middleware.GetUserID(c)
+
+	player, pErr := h.Store.GetGamePlayer(gameID, userID)
+	if pErr != nil {
+		c.JSON(http.StatusForbidden, errs.ErrForbidden)
+		return
+	}
+
+	adj, alreadyRevoked, err := h.Store.RevokeAdjustment(gameID, adjID, player.ID, userID)
+	if err != nil {
+		if bizErr, ok := err.(*errs.BizError); ok {
+			status := http.StatusBadRequest
+			switch bizErr.Code {
+			case "FORBIDDEN":
+				status = http.StatusForbidden
+			case "NOT_FOUND":
+				status = http.StatusNotFound
+			}
+			c.JSON(status, bizErr)
+			return
+		}
+		c.JSON(http.StatusInternalServerError, errs.ErrInternal)
+		return
+	}
+
+	players, _ := h.Store.GetGamePlayers(gameID)
+	fromNick, toNick := player.NicknameSnapshot, "牌友"
+	for _, p := range players {
+		if p.ID == adj.ToPlayerID {
+			toNick = p.NicknameSnapshot
+			break
+		}
+	}
+
+	if !alreadyRevoked {
+		ws.Emit(gameID, "revoke", gin.H{
+			"id":             adj.ID,
+			"from_player_id": adj.FromPlayerID,
+			"to_player_id":   adj.ToPlayerID,
+			"from_nickname":  fromNick,
+			"to_nickname":    toNick,
+			"amount":         adj.Amount,
+		})
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"adjustment": AdjustmentResponse{
+			ID:             adj.ID,
+			GameID:         adj.GameID,
+			RoundID:        adj.RoundID,
+			FromPlayerID:   adj.FromPlayerID,
+			ToPlayerID:     adj.ToPlayerID,
+			AdjustmentType: adj.AdjustmentType,
+			Amount:         adj.Amount,
+			Reason:         adj.Reason,
+			Tags:           splitAdjustmentTags(adj.Tags),
+			Status:         adj.Status,
+			ExpiresAt:      adj.ExpiresAt,
+			CreatedAt:      adj.CreatedAt,
+		},
+		"already_revoked": alreadyRevoked,
+		"message":         fmt.Sprintf("已撤回转给 %s 的 %d 分", toNick, adj.Amount),
+	})
 }

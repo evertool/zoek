@@ -1945,6 +1945,86 @@ func (s *Store) GetAcceptedAdjustments(gameID int64) ([]model.ScoreAdjustment, e
 	return adjs, nil
 }
 
+// RevokeAdjustment 在锁局模式下，允许发起人在本局未锁定前撤回自己的普通转分（软撤回 status -> revoked）。
+// 自由模式、已锁局、已散台、茶水费或非发起人操作一律拦截；重复撤回幂等返回 alreadyRevoked=true。
+func (s *Store) RevokeAdjustment(gameID, adjustmentID, playerID, userID int64) (*model.ScoreAdjustment, bool, error) {
+	var out *model.ScoreAdjustment
+	var alreadyRevoked bool
+
+	err := s.Transaction(func(tx *gorm.DB) error {
+		var game model.Game
+		if err := tx.First(&game, gameID).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return errs.ErrNotFound
+			}
+			return err
+		}
+		if game.Status != "active" {
+			return errs.ErrGameEnded
+		}
+		if game.Mode != model.GameModeRound {
+			return errs.New("REVOKE_NOT_ALLOWED", "自由模式不支持撤回，请由对方转回", errs.ActionBackToRoom)
+		}
+
+		var adj model.ScoreAdjustment
+		if err := tx.Where("id = ? AND game_id = ?", adjustmentID, gameID).First(&adj).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return errs.ErrNotFound
+			}
+			return err
+		}
+		if adj.FromPlayerID != playerID {
+			return errs.New("FORBIDDEN", "仅发起人可撤回自己的转分", errs.ActionBackToRoom)
+		}
+		if adj.AdjustmentType == "rake" {
+			return errs.New("REVOKE_NOT_ALLOWED", "茶水费记录不可撤回", errs.ActionBackToRoom)
+		}
+		if adj.Status == "revoked" {
+			out = &adj
+			alreadyRevoked = true
+			return nil
+		}
+		if adj.Status != "accepted" {
+			return errs.New("INVALID_STATUS", "当前状态不可撤回", errs.ActionRefreshGame)
+		}
+
+		if adj.RoundID <= 0 {
+			return errs.New("ROUND_LOCKED", "该笔记录未关联未锁定局，无法撤回", errs.ActionRefreshGame)
+		}
+		var round model.Round
+		if err := tx.Where("id = ? AND game_id = ?", adj.RoundID, gameID).First(&round).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return errs.ErrNotFound
+			}
+			return err
+		}
+		if round.Status != "open" {
+			return errs.New("ROUND_LOCKED", "本局已锁定，无法撤回该笔转分", errs.ActionRefreshGame)
+		}
+
+		now := time.Now()
+		res := tx.Model(&model.ScoreAdjustment{}).
+			Where("id = ? AND status = ?", adj.ID, "accepted").
+			Updates(map[string]interface{}{
+				"status":      "revoked",
+				"resolved_at": &now,
+				"resolved_by": &userID,
+			})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			alreadyRevoked = true
+		}
+		adj.Status = "revoked"
+		adj.ResolvedAt = &now
+		adj.ResolvedBy = &userID
+		out = &adj
+		return nil
+	})
+	return out, alreadyRevoked, err
+}
+
 // ===========================================================================
 // Settlement aggregation (PRD §7.3)
 // ===========================================================================

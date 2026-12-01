@@ -259,7 +259,7 @@
         <text class="ledger-count">共 {{ledger.length}} 笔</text>
       </view>
       <view class="ledger-list">
-        <view class="ledger-item" wx:for="{{ledger}}" wx:key="id" wx:if="{{index < ledgerShown}}">
+        <view class="ledger-item {{item.isRevoked ? 'ledger-item-revoked' : ''}}" wx:for="{{ledger}}" wx:key="id" wx:if="{{index < ledgerShown}}">
           <image class="ledger-avatar" src="{{item.avatar}}" mode="aspectFill" wx:if="{{item.avatar}}" />
           <view class="ledger-avatar ledger-avatar-ph" wx:else>{{item.peerInitial}}</view>
           <view class="ledger-info">
@@ -268,13 +268,20 @@
             <view class="ledger-item-subline">
               <view class="ledger-round-tag" wx:if="{{item.roundText}}"><text>{{item.roundText}}</text></view>
               <text class="ledger-item-sub">{{item.sub}}</text>
+              <view class="ledger-tag ledger-tag-revoked" wx:if="{{item.isRevoked}}"><text>已撤回</text></view>
               <block wx:if="{{item.tags.length}}">
                 <view class="ledger-tag {{tag === '茶水费' ? 'ledger-tag-rake' : ''}}" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this"><text>{{tag}}</text></view>
               </block>
             </view>
           </view>
-          <text class="ledger-item-score {{item.score >= 0 ? 'text-positive' : 'text-negative'}}" wx:if="{{item.mine}}">{{item.score >= 0 ? '+' : ''}}{{item.score}}</text>
-          <text class="ledger-item-score text-secondary" wx:else>{{item.amount}}</text>
+          <view class="ledger-item-right">
+            <view class="ledger-revoke-btn" wx:if="{{item.canRevoke}}" catchtap="onRevokeAdjustment"
+              data-id="{{item.id}}" data-amount="{{item.amount}}" data-to-name="{{item.toName}}">
+              <text>撤回</text>
+            </view>
+            <text class="ledger-item-score {{item.isRevoked ? 'ledger-score-revoked' : (item.score >= 0 ? 'text-positive' : 'text-negative')}}" wx:if="{{item.mine}}">{{item.score >= 0 ? '+' : ''}}{{item.score}}</text>
+            <text class="ledger-item-score {{item.isRevoked ? 'ledger-score-revoked' : 'text-secondary'}}" wx:else>{{item.amount}}</text>
+          </view>
         </view>
         <view class="ledger-empty" wx:if="{{ledger.length === 0}}">
           <text>暂无转分记录</text>

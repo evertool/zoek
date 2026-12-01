@@ -496,8 +496,17 @@ page { overflow-x: hidden; overscroll-behavior-x: none; }
 .ledger-tag text { font-size: 20rpx; font-weight: 600; color: var(--primary); line-height: 1; }
 .ledger-tag-rake { background: rgba(179, 58, 58, 0.12); border-color: rgba(179, 58, 58, 0.26); }
 .ledger-tag-rake text { color: #b33a3a; }
+.ledger-tag-revoked { background: rgba(111, 122, 114, 0.12); border-color: rgba(111, 122, 114, 0.24); }
+.ledger-tag-revoked text { color: var(--outline); }
+.ledger-item-revoked { opacity: 0.6; }
+.ledger-item-revoked .ledger-item-title { text-decoration: line-through; color: var(--outline); }
+.ledger-item-right { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; }
+.ledger-revoke-btn { height: 44rpx; padding: 0 18rpx; border-radius: var(--radius-full); background: rgba(179, 58, 58, 0.08); border: 2rpx solid rgba(179, 58, 58, 0.24); display: flex; align-items: center; justify-content: center; }
+.ledger-revoke-btn text { font-size: 20rpx; font-weight: 600; color: #b33a3a; line-height: 1; }
+.ledger-revoke-btn:active { background: rgba(179, 58, 58, 0.18); }
 .ledger-item-sub { font-size: 20rpx; color: var(--outline); }
 .ledger-item-score { font-size: 32rpx; font-weight: 700; flex-shrink: 0; }
+.ledger-score-revoked { color: var(--outline); text-decoration: line-through; font-weight: 500; }
 .ledger-empty { padding: 32rpx 0; text-align: center; font-size: 24rpx; color: var(--outline); }
 /* 到底了（无下一页时显示，更多靠卡片上滑手势） */
 .ledger-end { display: flex; align-items: center; justify-content: center; gap: 16rpx; padding-top: 16rpx; border-top: 2rpx solid var(--surface-container); }

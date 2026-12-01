@@ -182,9 +182,10 @@ func main() {
 			auth.POST("/games/:game_id/rounds/ding_lock", roundHandler.DingLockRound)
 
 			// Adjustments
-			// 给分（转分）：一律直接生效，没有「待确认 / 接受 / 驳回 / 取消」这套审核流
+			// 给分（转分）：一律直接生效；锁局模式下本局未锁定前允许发起人撤回误转分
 			auth.POST("/games/:game_id/rounds/:round_id/adjustments", adjHandler.CreateAdjustment)
 			auth.GET("/games/:game_id/adjustments", adjHandler.ListAdjustments)
+			auth.POST("/games/:game_id/adjustments/:adjustment_id/revoke", adjHandler.RevokeAdjustment)
 			// 给分抽屉配置（标签+预设分值），端上缓存 24h
 			auth.GET("/adjustments/config", adjHandler.GetAdjustmentConfig)
 
