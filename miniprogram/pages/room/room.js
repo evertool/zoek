@@ -1261,16 +1261,18 @@ Page({
     if (this.data.inviteToken) {
       return {
         title: title,
-        path: '/pages/room/room?game_id=' + this.data.gameID + '&invite_token=' + this.data.inviteToken + seatParam
+        path: '/pages/room/room?game_id=' + this.data.gameID + '&invite_token=' + this.data.inviteToken + seatParam,
+        imageUrl: '/assets/share/share-invite.jpg'
       }
     }
-    // 台主重进房间后本地没有 invite_token（只在创建时下发过一次）。
+    // 房主重进房间后本地没有 invite_token（只在创建时下发过一次）。
     // 分享路径绝不能缺 token —— 受邀者不是局内玩家，直接开房间页会 403。
     // 兜底走 join 页：后端 JoinGame 支持纯数字 invite_token（= game_id），
     // join 幂等（已在局内直接成功），成功后自动跳回房间页。
     return {
       title: title,
-      path: '/pages/join/join?invite_token=' + this.data.gameID + (seat > 0 ? '&seat=' + seat : '')
+      path: '/pages/join/join?invite_token=' + this.data.gameID + (seat > 0 ? '&seat=' + seat : ''),
+      imageUrl: '/assets/share/share-invite.jpg'
     }
   },
 

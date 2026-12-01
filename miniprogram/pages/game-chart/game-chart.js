@@ -704,7 +704,8 @@ Page({
       : '打牌计分-双發 — 积分走势与战局复盘'
     return {
       title: title,
-      path: '/pages/game-chart/game-chart?game_id=' + this.data.gameID
+      path: '/pages/game-chart/game-chart?game_id=' + this.data.gameID,
+      imageUrl: '/assets/share/share-brand.jpg'
     }
   },
 
@@ -714,7 +715,8 @@ Page({
       : '打牌计分-双發 — 积分走势与战局复盘'
     return {
       title: title,
-      query: 'game_id=' + this.data.gameID
+      query: 'game_id=' + this.data.gameID,
+      imageUrl: '/assets/share/share-brand.jpg'
     }
   },
 

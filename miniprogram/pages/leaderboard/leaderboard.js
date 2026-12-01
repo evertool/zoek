@@ -195,10 +195,15 @@ Page({
       if (game && game.gameId) {
         return {
           title: '走起！房间已开，就等你了',
-          path: '/pages/join/join?invite_token=' + (game.inviteToken || game.gameId)
+          path: '/pages/join/join?invite_token=' + (game.inviteToken || game.gameId),
+          imageUrl: '/assets/share/share-invite.jpg'
         }
       }
-      return { title: '打牌计分-双發 — 好友打牌计分记账神器', path: '/pages/index/index' }
+      return {
+        title: '打牌计分-双發 — 好友打牌计分记账神器',
+        path: '/pages/index/index',
+        imageUrl: '/assets/share/share-brand.jpg'
+      }
     })
   },
 

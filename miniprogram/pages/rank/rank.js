@@ -90,7 +90,8 @@ Page({
     var r = this.data.rank
     return {
       title: '我的排位段位：' + (r ? r.tier.tier_name : '牌桌新手') + (r && r.streak > 1 ? ' · ' + r.streak + '连胜进行中' : ''),
-      path: '/pages/rank/rank'
+      path: '/pages/rank/rank',
+      imageUrl: '/assets/share/share-brand.jpg'
     }
   }
 })

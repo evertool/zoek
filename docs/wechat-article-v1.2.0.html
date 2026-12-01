@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「得闲开台」正式更名为「打牌计分-双發」——依然免费，零广告！</title>
+<style>
+  body { margin: 0; padding: 0; background: #eef3f0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; }
+  .copy-bar { position: sticky; top: 0; z-index: 99; background: #005235; color: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 4px 16px rgba(0,82,53,0.18); }
+  .copy-bar-tip { font-size: 13px; color: #c7eed9; }
+  .copy-btn { background: #ffffff; color: #005235; border: none; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease; }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn-secondary { background: rgba(255,255,255,0.15); color: #ffffff; border: 1px solid rgba(255,255,255,0.35); }
+  .copy-status { font-size: 13px; color: #fde68a; font-weight: 600; min-width: 120px; }
+  .canvas-wrap { padding: 24px 12px 64px; }
+</style>
+</head>
+<body>
+
+<!-- 顶部一键复制工具栏（不会被复制进正文） -->
+<div class="copy-bar">
+  <span class="copy-bar-tip">在浏览器打开本文件，点击右侧按钮即可带格式粘贴到微信公众平台编辑器：</span>
+  <button class="copy-btn" onclick="copyArticle()">一键复制带格式正文</button>
+  <button class="copy-btn copy-btn-secondary" onclick="copyTitle()">复制推荐标题</button>
+  <span class="copy-status" id="copyStatus"></span>
+</div>
+
+<div class="canvas-wrap">
+  <!-- ===== 以下为公众号正文区（100% 内联样式，适配微信官方编辑器直接粘贴） ===== -->
+  <section id="article-content" style="max-width:677px;margin:0 auto;padding:28px 20px 44px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color:#2c3531;font-size:15px;line-height:1.85;letter-spacing:0.4px;box-sizing:border-box;">
+
+    <!-- 顶部品牌导语卡 -->
+    <section style="background:linear-gradient(135deg,#f0f8f4 0%,#e5f3ec 100%);border:1px solid #cce7d8;border-radius:14px;padding:22px 18px;margin:0 0 26px;text-align:center;">
+      <p style="margin:0 0 8px;font-size:12px;color:#1b6b4a;letter-spacing:3px;font-weight:bold;">品牌升级 · 更名通知</p>
+      <h1 style="margin:0 0 10px;font-size:21px;line-height:1.45;color:#005235;font-weight:bold;">「得闲开台」正式更名为<br>「打牌计分-双發」</h1>
+      <p style="margin:0;font-size:14px;color:#4b6358;">任务栏简称：<b style="color:#005235;">计分双發</b> · 换上全新双「發」白玉牌头像</p>
+    </section>
+
+    <!-- 开篇说明 -->
+    <section style="margin:0 0 24px;">
+      <p style="margin:0 0 12px;">各位牌友大家好，跟大家同步一个好消息：</p>
+      <p style="margin:0 0 12px;">为了让更多爱打牌的朋友在微信里一眼搜到我们，原 <b style="color:#005235;">「得闲开台」</b> 记分小程序现已正式升级更名为 <b style="color:#005235;">「打牌计分-双發」</b>，并同步发布了全新 <b>v1.2.0</b> 全国通用普通话版本。</p>
+      <p style="margin:0;">名字更好记了，界面更清爽了，但我们的初心一点都没变——</p>
+    </section>
+
+    <!-- 三大核心承诺卡片 -->
+    <section style="margin:0 0 28px;">
+      <section style="display:inline-block;background:#005235;color:#ffffff;font-size:13px;font-weight:bold;padding:4px 12px;border-radius:999px;margin:0 0 12px;letter-spacing:1px;">01 · 三个不变的承诺</section>
+
+      <section style="background:#f6fbf8;border-left:4px solid #005235;border-radius:8px;padding:12px 15px;margin:0 0 10px;">
+        <p style="margin:0;font-size:15px;"><b style="color:#005235;">✅ 依然完全免费</b>：一键建房、实时给分、茶水费自动算、好友排位、战绩走势图全部免费用。</p>
+      </section>
+
+      <section style="background:#f6fbf8;border-left:4px solid #005235;border-radius:8px;padding:12px 15px;margin:0 0 10px;">
+        <p style="margin:0;font-size:15px;"><b style="color:#005235;">✅ 依然零广告</b>：没有 5 秒开屏广告，没有烦人弹窗，打开微信直接开局。</p>
+      </section>
+
+      <section style="background:#f6fbf8;border-left:4px solid #005235;border-radius:8px;padding:12px 15px;margin:0;">
+        <p style="margin:0;font-size:15px;"><b style="color:#005235;">✅ 老数据 100% 保留</b>：你之前的历史战绩、好友榜、段位和徽章都在，无缝衔接。</p>
+      </section>
+    </section>
+
+    <!-- v1.2.0 升级亮点 -->
+    <section style="margin:0 0 28px;">
+      <section style="display:inline-block;background:#005235;color:#ffffff;font-size:13px;font-weight:bold;padding:4px 12px;border-radius:999px;margin:0 0 12px;letter-spacing:1px;">02 · 新版 v1.2.0 实用亮点</section>
+
+      <section style="border:1px solid #e2ede7;border-radius:12px;padding:16px 16px 6px;background:#ffffff;">
+        <p style="margin:0 0 12px;font-size:15px;"><b style="color:#005235;">🍵 茶水费自动计算</b>：开局填好总分与每局分数，拍钟锁局自动统计、满额即止，再也不用散局尴尬算台费。</p>
+        <p style="margin:0 0 12px;font-size:15px;"><b style="color:#005235;">🔔 拍钟锁局 + 语音播报</b>：支持默认普通话女声（也可切换普通话男声 / 粤语女声），全桌同步不漏记、零和校验防算错。</p>
+        <p style="margin:0 0 12px;font-size:15px;"><b style="color:#005235;">📈 流水账 + 积分走势图</b>：支持按胜/平/负筛选复盘，还有 4 人局全国通用段位排位与好友榜，点「可约」随时组局。</p>
+        <p style="margin:0 0 10px;font-size:15px;"><b style="color:#005235;">💬 新增在线客服入口</b>：在小程序「我 → 联系客服」可随时反馈问题或提功能建议。</p>
+      </section>
+    </section>
+
+    <!-- 怎么搜关键词（重点模块） -->
+    <section style="margin:0 0 28px;">
+      <section style="display:inline-block;background:#005235;color:#ffffff;font-size:13px;font-weight:bold;padding:4px 12px;border-radius:999px;margin:0 0 12px;letter-spacing:1px;">03 · 改名后怎么快速搜到我们？</section>
+
+      <section style="background:#fffdf6;border:1px solid #efe4c8;border-radius:12px;padding:16px 16px;">
+        <p style="margin:0 0 10px;font-size:15px;">因为换了新名字和双「發」头像，建议收藏下面 3 种最快打开方式：</p>
+        <p style="margin:0 0 10px;font-size:15px;">
+          <b>1. 微信搜一搜直接搜关键词：</b><br>
+          <span style="display:inline-block;background:#e6f4ec;color:#005235;font-weight:bold;padding:2px 10px;border-radius:6px;margin:6px 6px 0 0;font-size:14px;">打牌计分-双發</span>
+          <span style="display:inline-block;background:#e6f4ec;color:#005235;font-weight:bold;padding:2px 10px;border-radius:6px;margin:6px 6px 0 0;font-size:14px;">打牌计分</span>
+          <span style="display:inline-block;background:#e6f4ec;color:#005235;font-weight:bold;padding:2px 10px;border-radius:6px;margin:6px 0 0 0;font-size:14px;">计分双發</span>
+        </p>
+        <p style="margin:0 0 10px;font-size:14px;color:#666666;">认准<b>两个绿色「發」字白玉牌</b>图标，点进去就是我们！</p>
+        <p style="margin:0 0 8px;font-size:15px;"><b>2. 微信下拉任务栏：</b>找简称 <b style="color:#005235;">「计分双發」</b>（建议点小程序右上角「··· → 添加到我的小程序」，下次一秒打开）。</p>
+        <p style="margin:0;font-size:15px;"><b>3. 服务号底部菜单：</b>点本服务号菜单栏也能一键直达。</p>
+      </section>
+    </section>
+
+    <!-- 可选配图提示区（粘贴进公众号后可替换为实拍截图，或直接删除此虚线框） -->
+    <section style="text-align:center;margin:0 0 24px;">
+      <section style="border:1px dashed #b8cfc2;border-radius:10px;padding:14px 12px;background:#fafdfb;color:#7a9486;font-size:13px;">
+        （可选：在编辑器此处插入 1–2 张首页/房间页实拍图，不需要可直接删掉这一行）
+      </section>
+    </section>
+
+    <!-- 文末小程序卡片引导 -->
+    <section style="text-align:center;margin:26px 0 12px;">
+      <p style="margin:0 0 6px;font-size:16px;font-weight:bold;color:#005235;">点击下方卡片，立即体验新版「打牌计分-双發」👇</p>
+      <p style="margin:0;font-size:13px;color:#7a8a82;">转发给你的周末牌搭子，下一局直接用起来</p>
+    </section>
+
+    <!-- 小程序卡片占位：请在公众号编辑器顶部点「小程序」插入卡片，路径填 pages/index/index -->
+    <section style="text-align:center;margin:14px 0 26px;">
+      <section style="display:inline-block;width:300px;max-width:100%;padding:28px 16px;border:2px dashed #1b6b4a;border-radius:12px;background:#f4faf6;color:#1b6b4a;font-size:13px;box-sizing:border-box;">
+        【请在此处插入小程序卡片】<br>
+        <span style="font-size:12px;color:#6b8578;">编辑器顶部点「小程序」→ 选「打牌计分-双發」→ 路径填 pages/index/index</span>
+      </section>
+    </section>
+
+    <!-- 底部合规与落款 -->
+    <section style="border-top:1px solid #edf2ef;padding-top:16px;text-align:center;">
+      <p style="margin:0 0 6px;font-size:12px;color:#9aa8a0;">* 本工具仅用于朋友聚会纯积分记录，不涉及任何金钱往来，请健康娱乐。</p>
+      <p style="margin:0;font-size:13px;color:#1b6b4a;font-weight:bold;letter-spacing:1px;">数匠科技 · 用心做好每一款轻量工具</p>
+    </section>
+
+  </section>
+</div>
+
+<script>
+function setStatus(msg) {
+  var el = document.getElementById('copyStatus');
+  el.textContent = msg;
+  clearTimeout(window.__st);
+  window.__st = setTimeout(function() { el.textContent = ''; }, 3000);
+}
+
+function copyArticle() {
+  var node = document.getElementById('article-content');
+  var range = document.createRange();
+  range.selectNodeContents(node);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try {
+    var ok = document.execCommand('copy');
+    sel.removeAllRanges();
+    setStatus(ok ? '✅ 已复制！去公众号 Cmd+V 粘贴' : '请手动框选正文复制');
+  } catch (e) {
+    sel.removeAllRanges();
+    setStatus('复制失败，请手动框选正文 Cmd+C');
+  }
+}
+
+function copyTitle() {
+  var title = '重要通知：「得闲开台」正式更名为「打牌计分-双發」，依然免费无广告！';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(title).then(function() {
+      setStatus('✅ 已复制推荐标题');
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = title;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    setStatus('✅ 已复制推荐标题');
+  }
+}
+</script>
+</body>
+</html>

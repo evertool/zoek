@@ -177,7 +177,8 @@ Page({
   onShareAppMessage() {
     return {
       title: '「' + (this.data.detail ? this.data.detail.dateText : '') + '」手帐明细',
-      path: '/pages/history/history'
+      path: '/pages/history/history',
+      imageUrl: '/assets/share/share-brand.jpg'
     }
   }
 })

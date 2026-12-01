@@ -262,10 +262,15 @@ Page({
     if (this._shareGameId) {
       return {
         title: '牌局已开，快来入座记分！',
-        path: '/pages/join/join?invite_token=' + this._shareGameId
+        path: '/pages/join/join?invite_token=' + this._shareGameId,
+        imageUrl: '/assets/share/share-invite.jpg'
       }
     }
-    return { title: '打牌计分-双發 — 好友打牌计分记账神器', path: '/pages/index/index' }
+    return {
+      title: '打牌计分-双發 — 好友打牌计分记账神器',
+      path: '/pages/index/index',
+      imageUrl: '/assets/share/share-brand.jpg'
+    }
   },
 
   // ===== 登录兜底（静默登录已在 app 启动时自动完成，此处仅守卫回跳） =====
