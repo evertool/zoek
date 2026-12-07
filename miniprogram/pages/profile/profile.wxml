@@ -171,22 +171,7 @@
               <text class="pf-menu-arrow">›</text>
             </view>
           </view>
-          <view class="pf-menu-divider"></view>
-          <view class="pf-menu-item" bindtap="showBlacklist">
-            <view class="pf-menu-left">
-              <view class="pf-menu-icon pf-menu-icon-rose">
-                <image src="/assets/icons/sys-blacklist-slash.svg" mode="aspectFit" />
-              </view>
-              <view class="pf-menu-info">
-                <text class="pf-menu-label">牌友黑名单与隐藏</text>
-                <text class="pf-menu-sub">管理不想同桌或隐藏战绩的牌友</text>
-              </view>
-            </view>
-            <view class="pf-menu-right">
-              <text class="pf-menu-right-text">无限制</text>
-              <text class="pf-menu-arrow">›</text>
-            </view>
-          </view>
+
         </view>
       </view>
 
@@ -212,7 +197,7 @@
           <view class="pf-menu-item pf-menu-item-slim" bindtap="showAbout">
             <text class="pf-menu-slim-label">关于打牌计分-双發</text>
             <view class="pf-menu-right">
-              <text class="pf-menu-right-text pf-menu-mono">v1.2.0</text>
+              <text class="pf-menu-right-text pf-menu-mono">v1.3.0</text>
               <text class="pf-menu-arrow">›</text>
             </view>
           </view>
