@@ -665,6 +665,7 @@ page { overflow-x: hidden; overscroll-behavior-x: none; }
   100% { transform: translateY(var(--dy)) rotate(720deg) scale(0.6); }
 }
 .fx-stars-label { position: absolute; top: 96rpx; left: 50%; transform: translateX(-50%); padding: 6rpx 20rpx; border-radius: 999rpx; background: rgba(0,0,0,0.75); white-space: nowrap; z-index: 3; }
+.fx-stars-label.fx-stars-label-above { top: -52rpx; }
 .fx-stars-label text { font-size: 20rpx; color: #fef08a; font-weight: 700; }
 /* 命中星芒 */
 .fx-stars { position: absolute; width: 180rpx; height: 180rpx; margin-left: -90rpx; margin-top: -90rpx; display: flex; align-items: center; justify-content: center; opacity: 0; z-index: 6; }
@@ -702,7 +703,9 @@ page { overflow-x: hidden; overscroll-behavior-x: none; }
 .fx-sparks text { position: absolute; font-size: 64rpx; animation: fxPing 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
 .fx-sparks .fx-spark-b { top: -32rpx; right: -48rpx; font-size: 44rpx; animation: fxBounce 1s infinite; }
 .fx-sparks .fx-spark-c { bottom: -40rpx; left: -40rpx; font-size: 40rpx; animation: fxSpin 1s linear infinite; }
-.fx-sparks .fx-spark-tag { position: absolute; top: -64rpx; left: 16rpx; padding: 4rpx 16rpx; border-radius: 8rpx; background: #8e1215; color: #fff; font-size: 22rpx; font-weight: 700; animation: fxPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.fx-sparks .fx-spark-tag { position: absolute; top: -64rpx; left: 16rpx; padding: 4rpx 16rpx; border-radius: 8rpx; background: #8e1215; color: #fff; font-size: 22rpx; font-weight: 700; white-space: nowrap; animation: fxPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.fx-sparks .fx-spark-tag.fx-spark-tag-left { left: auto; right: 16rpx; }
+.fx-sparks .fx-spark-tag.fx-spark-tag-below { top: 44rpx; }
 @keyframes fxPing { 75%, 100% { transform: scale(2); opacity: 0; } }
 @keyframes fxBounce { 0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); } 50% { transform: none; animation-timing-function: cubic-bezier(0, 0, 0.2, 1); } }
 @keyframes fxSpin { to { transform: rotate(360deg); } }
@@ -763,7 +766,7 @@ page { overflow-x: hidden; overscroll-behavior-x: none; }
 .fx-tea-cup .cup-water { width: 64rpx; height: 64rpx; border-radius: 50%; background: rgba(217,119,6,0.85); display: flex; align-items: center; justify-content: center; transform: scale(0.9); transition: transform 0.5s ease; }
 .fx-tea-cup .cup-water.fx-on { transform: scale(1.05); }
 .fx-tea-cup .cup-water text { font-size: 18rpx; color: #451a03; font-weight: 700; }
-.fx-tea-cup .cup-label { margin-top: 4rpx; padding: 2rpx 12rpx; border-radius: 999rpx; background: rgba(0,0,0,0.6); font-size: 18rpx; color: #fde68a; font-weight: 600; }
+.fx-tea-cup .cup-label { margin-top: 6rpx; padding: 4rpx 14rpx; border-radius: 999rpx; background: rgba(0,0,0,0.72); font-size: 18rpx; color: #fde68a; font-weight: 600; white-space: nowrap; }
 .fx-steam { position: absolute; left: 0; right: 0; top: -28rpx; display: flex; align-items: flex-end; justify-content: center; gap: 6rpx; }
 .fx-steam view { border-radius: 999rpx; background: rgba(255,255,255,0.8); filter: blur(2rpx); animation: fxTeaSteam 1.6s ease-out infinite; }
 .fx-steam .s1 { width: 6rpx; height: 24rpx; }
@@ -869,11 +872,12 @@ page { overflow-x: hidden; overscroll-behavior-x: none; }
   100% { transform: scale(2.2); opacity: 0; }
 }
 
-/* 6. 台下猛踢的私密暗号气泡（桌面内浮层，非全局弹窗） */
-.fx-banner { position: absolute; left: 24rpx; right: 24rpx; bottom: 24rpx; display: flex; align-items: center; gap: 12rpx; padding: 16rpx 20rpx; border-radius: 24rpx; background: rgba(33,49,69,0.95); border: 2rpx solid rgba(255,220,195,0.3); box-shadow: 0 16rpx 48rpx rgba(0,0,0,0.35); opacity: 0; transform: translateY(48rpx); transition: all 0.3s ease; z-index: 10; }
+/* 6. 互动道具统一播报条（明确显示发起人，目标在下位时自动避让到顶部） */
+.fx-banner { position: absolute; left: 24rpx; right: 24rpx; bottom: 20rpx; display: flex; align-items: center; gap: 12rpx; padding: 14rpx 20rpx; border-radius: 24rpx; background: rgba(33,49,69,0.94); border: 2rpx solid rgba(255,220,195,0.32); box-shadow: 0 16rpx 48rpx rgba(0,0,0,0.35); opacity: 0; transform: translateY(36rpx); transition: all 0.28s ease; z-index: 15; }
+.fx-banner.fx-banner-top { bottom: auto; top: 20rpx; transform: translateY(-36rpx); }
 .fx-banner.fx-on { opacity: 1; transform: translateY(0); }
-.fx-banner .banner-icon { font-size: 44rpx; animation: fxBounce 1s infinite; }
-.fx-banner .banner-title { font-size: 24rpx; font-weight: 700; color: #ffdcc3; }
+.fx-banner .banner-icon { font-size: 42rpx; flex-shrink: 0; animation: fxBounce 1s infinite; }
+.fx-banner .banner-title { font-size: 24rpx; font-weight: 700; color: #ffdcc3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-banner .banner-desc { font-size: 20rpx; color: rgba(234,241,255,0.9); margin-top: 2rpx; }
 
 /* 道具抽屉（沿用现有 modal 风格） */

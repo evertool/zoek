@@ -113,7 +113,7 @@
           <text class="fx-star">⭐</text>
           <text class="fx-star-b">💥</text>
           <text class="fx-star-c">✨</text>
-          <view class="fx-stars-label"><text>快点出牌啦，别想太久！</text></view>
+          <view class="fx-stars-label {{fx.stars.labelAbove ? 'fx-stars-label-above' : ''}}" style="{{fx.stars.labelStyle}}"><text>快点出牌啦，别想太久！</text></view>
         </view>
         <!-- 台下猛踢：三重冲击波 + 大脚 + 火花 -->
         <block wx:if="{{fx.kick}}">
@@ -127,7 +127,7 @@
             <text>💥</text>
             <text class="fx-spark-b">💢</text>
             <text class="fx-spark-c">⚡</text>
-            <text class="fx-spark-tag">CRITICAL HIT!</text>
+            <text class="fx-spark-tag {{fx.kick.tagLeft ? 'fx-spark-tag-left' : ''}} {{fx.kick.tagBelow ? 'fx-spark-tag-below' : ''}}">CRITICAL HIT!</text>
           </view>
         </block>
         <!-- 花儿谢了 -->
@@ -161,7 +161,7 @@
             <view class="cup-body">
               <view class="cup-water {{fx.tea.pour ? 'fx-on' : ''}}"><text>茶香</text></view>
             </view>
-            <view class="cup-label"><text>手下留情，别太狠啦！</text></view>
+            <view class="cup-label" style="{{fx.tea.labelStyle}}"><text>{{fx.tea.fromLabel || '敬杯好茶'}}</text></view>
           </view>
         </block>
         <!-- 丢番茄：抛物线飞行 → 冲击闪光 + 碎块爆散 + 剧震震屏 → 大爆浆糊脸 -->
@@ -178,7 +178,7 @@
             <view class="fx-frag" style="--tx:20rpx;--ty:-180rpx;--rot:90deg;"><view class="fx-frag-stem"></view></view>
             <view class="fx-frag" style="--tx:-40rpx;--ty:170rpx;--rot:-45deg;"><text class="fx-frag-emoji">💥</text></view>
             <image class="fx-tomato-big" src="/assets/icons/fx-tomato-splatter.svg" mode="aspectFit" />
-            <view class="fx-tomato-bubble {{fx.tomato.pos === 'top' ? 'fx-bubble-below' : ''}}"><text>吃个番茄，别乱出牌啦！🍅</text></view>
+            <view class="fx-tomato-bubble {{fx.tomato.pos === 'top' ? 'fx-bubble-below' : ''}}" style="{{fx.tomato.bubbleStyle}}"><text>吃个番茄，别乱出牌啦！🍅</text></view>
           </view>
         </block>
         <!-- 给分动画（可多组并行）：每组 = -N 徽章下沉 + 4 枚筹码抛物线飞抵 + 到账浮升 +N -->
@@ -192,9 +192,9 @@
             <view class="fx-give-badge fx-give-plus" style="left: {{g.toX}}px; top: {{g.toY}}px; animation-delay: 920ms;"><text>+{{g.amount}}</text></view>
           </block>
         </block>
-        <!-- 踢击私密暗号气泡 -->
-        <view wx:if="{{fx.banner}}" class="fx-banner {{fx.banner.on ? 'fx-on' : ''}}">
-          <text class="banner-icon">🦶</text>
+        <!-- 互动道具播报条（明确展示谁发起的，目标在下位时自动避让到顶部） -->
+        <view wx:if="{{fx.banner}}" class="fx-banner {{fx.banner.on ? 'fx-on' : ''}} {{fx.banner.atTop ? 'fx-banner-top' : ''}}">
+          <text class="banner-icon">{{fx.banner.icon || '🎉'}}</text>
           <view style="flex: 1; min-width: 0;">
             <text class="banner-title">{{fx.banner.title}}</text>
             <view class="banner-desc"><text>{{fx.banner.desc}}</text></view>
