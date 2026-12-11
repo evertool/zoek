@@ -291,6 +291,7 @@ async function testScoreTagsConfig() {
   await testIndexRetry()
   testEnhanceDeps()
   await testScoreTagsConfig()
+  require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'check-mp-invite-auth.js')], { stdio: 'inherit' })
   console.log(fail === 0 ? '\n小程序端回归：ALL PASS' : `\n小程序端回归：${fail} FAILED`)
   process.exit(fail === 0 ? 0 : 1)
 })()

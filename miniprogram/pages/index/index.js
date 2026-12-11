@@ -39,7 +39,7 @@ Page({
     // 等待 app onLaunch 中的静默登录/校验完成；打开即可浏览，不再有全屏登录/资料闸门
     app.ready().then(() => {
       // 守卫记下的目标页（分享/扫码直入被登录拦下的场景）优先回去
-      if (app.globalData.pendingRoute) {
+      if (app.globalData.token && app.globalData.pendingRoute) {
         this.goPendingRoute()
         return
       }
@@ -276,6 +276,8 @@ Page({
   // ===== 登录兜底（静默登录已在 app 启动时自动完成，此处仅守卫回跳） =====
   /** 登录/完善资料完成后回到进入前的页面；返回 false 表示没有待跳页 */
   goPendingRoute() {
+    // 登录失败时保留邀请地址，停在首页重试，避免首页和邀请页互相跳转。
+    if (!app.globalData.token) return false
     const target = app.globalData.pendingRoute
     app.globalData.pendingRoute = ''
     if (target) {

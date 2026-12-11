@@ -80,8 +80,7 @@ App({
         wx.setStorageSync('avatar_url', this.globalData.avatarURL)
       }).catch(err => {
         // 仅 401（token 过期）才登出；网络波动等不登出
-        if (err && err.code === 'UNAUTHORIZED') {
-          this.logout()
+        if (err && err.code === 'UNAUTHORIZED' && !this.globalData.token) {
           // token 过期 ≠ 网络问题：wx.login 静默换新 token，用户无感知。
           // 不重登的话，7 天 token 到期后首页必然出现「网络开小差，部分内容未加载」
           // （ready() resolve 时 token 已空，onShow 只能展示失败重试条）。

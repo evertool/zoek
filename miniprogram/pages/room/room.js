@@ -139,8 +139,17 @@ Page({
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     var cap = util.capsuleBox()
     this.setData({ navPadding: util.navPadding(), capsuleTop: cap.top, capsuleHeight: cap.height })
-    // 登录/资料完善守卫：未通过弹回首页，完成后回来继续进台
+    // 冷启动先等待旧凭证校验与静默重登，避免用过期 token 并发请求。
+    this._roomReady = false
+    app.ready().then(() => {
+      if (this._roomUnloaded) return
+      this.initRoom(options)
+    })
+  },
+
+  initRoom(options) {
     if (!guard.ensure(true)) return
+    this._roomReady = true
     this.setData({
       gameID: Number(options.game_id) || 0,
       inviteToken: options.invite_token || ''
@@ -160,6 +169,7 @@ Page({
     } else {
       this.loadGame()
     }
+    if (!this._roomHidden) this.onShow()
   },
 
   // 给分抽屉配置（标签+预设分值）：后端下发，端上缓存 24h，有效期内不发请求。
@@ -197,8 +207,9 @@ Page({
   },
 
   onShow() {
+    this._roomHidden = false
     // 已取消/散台离场中：不再发起任何加载
-    if (this._leaving) return
+    if (this._leaving || !this._roomReady) return
     // 未登录/资料不全时（onLoad 已触发弹回），不再发起轮询
     if (!guard.pass()) return
     if (this.data.gameID && !this.data.loading) {
@@ -210,6 +221,7 @@ Page({
   },
 
   onHide() {
+    this._roomHidden = true
     this._wsDesired = false
     this.closeRoomWS()
     this.stopPolling()
@@ -218,6 +230,7 @@ Page({
   },
 
   onUnload() {
+    this._roomUnloaded = true
     this._wsDesired = false
     this.closeRoomWS()
     this.stopPolling()

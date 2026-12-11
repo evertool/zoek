@@ -40,7 +40,8 @@ function request(method, path, data = {}, opts = {}) {
             return
           }
           // token 过期，清除登录状态
-          app.logout()
+          // 旧请求的迟到 401 不能清除已经刷新的 token。
+          if (header['Authorization'] === 'Bearer ' + app.globalData.token) app.logout()
           // 不在请求层自动 reLaunch，由页面守卫处理
           err.code = 'UNAUTHORIZED'
           reject(err)
@@ -111,7 +112,8 @@ function getBinary(path, opts = {}) {
           return
         }
         if (res.statusCode === 401) {
-          app.logout()
+          // 旧请求的迟到 401 不能清除已经刷新的 token。
+          if (header['Authorization'] === 'Bearer ' + app.globalData.token) app.logout()
           const err = { code: 'UNAUTHORIZED', message: '登录已过期' }
           if (!opts.silent) wx.showToast({ title: err.message, icon: 'none' })
           reject(err)
