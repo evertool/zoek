@@ -53,12 +53,31 @@ async function main() {
 
   let profile
   load('pages/profile/profile.js',{wx,getApp:()=>app,Page:p=>profile=p,require:name=>name.includes('diagnostics')?diagnostics:{}})
+  profile.data = {...profile.data}
+  profile.setData = d => Object.assign(profile.data, d)
   profile.openDiagnostics()
+  assert.equal(copies.length,0)
+  assert(profile.data.showDiagnosticsPanel)
+  profile.copyDiagnostics()
   assert.equal(copies.length,1)
   assert.equal(JSON.parse(copies[0]).format,'zoek-diagnostics-v1')
   assert(!copies[0].includes(secret))
   const wxml=fs.readFileSync(path.join(root,'pages/profile/profile.wxml'),'utf8')
   assert.equal((wxml.match(/bindtap="openDiagnostics"/g)||[]).length,2)
-  console.log('PASS 已登录与未登录均有入口，用户确认后复制诊断信息')
+  wx.setClipboardData = opts => opts.fail({errMsg:'setClipboardData:fail permission denied'})
+  profile.copyDiagnostics()
+  assert.equal(profile.data.diagnosticsCopying,false)
+  assert(profile.data.diagnosticsCopyError.includes('permission denied'))
+  assert(profile.data.diagnosticsCopyError.includes('长按'))
+  assert(profile.data.diagnosticsText.length > 0)
+  wx.setClipboardData = () => {throw Error('unavailable')}
+  assert.doesNotThrow(() => profile.copyDiagnostics())
+  assert.equal(profile.data.diagnosticsCopying,false)
+  assert(profile.data.diagnosticsCopyError.includes('不可用'))
+  assert(wxml.includes('selectable="{{true}}"'))
+  assert(wxml.includes('bindtap="copyDiagnostics"'))
+  profile.closeDiagnostics()
+  assert.equal(profile.data.showDiagnosticsPanel,false)
+  console.log('PASS 登录前后均可直接点击复制；失败显示原因，保留可长按的文本')
 }
 main().catch(err=>{console.error(err);process.exitCode=1})

@@ -203,7 +203,7 @@
           <view class="pf-menu-item pf-menu-item-slim" bindtap="showAbout">
             <text class="pf-menu-slim-label">关于打牌计分-双發</text>
             <view class="pf-menu-right">
-              <text class="pf-menu-right-text pf-menu-mono">v1.3.0</text>
+              <text class="pf-menu-right-text pf-menu-mono">v1.3.1</text>
               <text class="pf-menu-arrow">›</text>
             </view>
           </view>
@@ -357,6 +357,17 @@
         </view>
         <text class="pf-sp-updated">本守则更新于 2026年11月29日 · 打牌计分-双發</text>
       </scroll-view>
+    </view>
+  </view>
+  <!-- 本机诊断：直接点击复制，失败时仍可长按文本取出记录 -->
+  <view class="pf-bp-overlay pf-diag-overlay {{showDiagnosticsPanel ? 'pf-bp-show' : ''}}" bindtap="closeDiagnostics">
+    <view class="pf-bp-panel pf-diag-panel" catchtap="stopPropagation">
+      <view class="pf-bp-header"><text class="pf-bp-title">问题诊断</text><view class="pf-bp-close" bindtap="closeDiagnostics"><text>✕</text></view></view>
+      <text class="pf-diag-tip">本机最近 {{diagnosticsCount}} 条记录，最多保留 100 条。不含登录凭证、邀请信息或个人资料，不自动上传。</text>
+      <button class="btn-primary pf-diag-copy" bindtap="copyDiagnostics" loading="{{diagnosticsCopying}}" disabled="{{diagnosticsCopying}}">复制诊断信息</button>
+      <text class="pf-diag-error" wx:if="{{diagnosticsCopyError}}">{{diagnosticsCopyError}}</text>
+      <text class="pf-diag-tip">也可长按下方文本，选择复制。</text>
+      <scroll-view class="pf-diag-scroll" scroll-y="{{true}}"><text class="pf-diag-text" selectable="{{true}}" user-select="{{true}}">{{diagnosticsText}}</text></scroll-view>
     </view>
   </view>
 </view>

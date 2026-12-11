@@ -28,6 +28,11 @@ const STAR_ORDINALS = ['首星', '第二星', '第三星', '第四星', '第五�
 
 Page({
   data: {
+    showDiagnosticsPanel: false,
+    diagnosticsText: '',
+    diagnosticsCount: 0,
+    diagnosticsCopyError: '',
+    diagnosticsCopying: false,
     isLoggedIn: false,
     nickname: '',
     avatarURL: '',
@@ -507,20 +512,40 @@ Page({
   },
 
   openDiagnostics() {
-    wx.showModal({
-      title: '问题诊断',
-      content: '本机保留最近 ' + diagnostics.read().length + ' 条记录（最多 100 条）。包含时间、页面、错误码和重连过程，不含登录凭证、邀请信息或个人资料，不自动上传。复制后可发给开发者排查。',
-      confirmText: '复制信息',
-      success: (res) => { if (res.confirm) this.copyDiagnostics() }
+    this.setData({
+      showDiagnosticsPanel: true,
+      diagnosticsText: diagnostics.report(),
+      diagnosticsCount: diagnostics.read().length,
+      diagnosticsCopyError: '',
+      diagnosticsCopying: false
     })
   },
 
+  closeDiagnostics() {
+    this.setData({ showDiagnosticsPanel: false })
+  },
+
   copyDiagnostics() {
-    wx.setClipboardData({
-      data: diagnostics.report(),
-      success: () => wx.showToast({ title: '诊断信息已复制', icon: 'none' }),
-      fail: () => wx.showToast({ title: '复制失败，请重试', icon: 'none' })
-    })
+    if (this.data.diagnosticsCopying) return
+    this.setData({ diagnosticsCopying: true, diagnosticsCopyError: '' })
+    const failed = (err) => {
+      // 原始错误只显示在本机，不写入诊断记录，不自动上传。
+      const reason = err && typeof err.errMsg === 'string' ? err.errMsg.slice(0, 160) : ''
+      let hint = '微信剪贴板调用失败，可重试或长按下方文本复制。'
+      if (/privacy|authorize|permission|deny|denied/i.test(reason)) hint = '微信或系统限制了剪贴板访问，请允许相关访问后重试，或长按下方文本复制。'
+      if (/cancel/i.test(reason)) hint = '复制操作已取消，可再次点击或长按下方文本复制。'
+      this.setData({ diagnosticsCopying: false, diagnosticsCopyError: hint + (reason ? '\n原因：' + reason : '') })
+    }
+    try {
+      wx.setClipboardData({
+        data: this.data.diagnosticsText || diagnostics.report(),
+        success: () => {
+          this.setData({ diagnosticsCopying: false, diagnosticsCopyError: '' })
+          wx.showToast({ title: '诊断信息已复制', icon: 'none' })
+        },
+        fail: failed
+      })
+    } catch (err) { failed({ errMsg: '剪贴板接口不可用' }) }
   },
 
   showAbout() {
