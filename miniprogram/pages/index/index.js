@@ -92,6 +92,7 @@ Page({
   onReloginOK() {
     this._reloginTries = 0
     this.setData({ loginFailed: false })
+    if (this.goPendingRoute()) return
     this.loadGames()
     this.loadRecent()
     this.startPolling()

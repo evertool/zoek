@@ -52,17 +52,60 @@ async function main() {
   const room = load('pages/room/room.js', app, {}, { '../../utils/score-tags': {SCORE_TAGS: [], PRESETS: []}, '../../utils/util': {capsuleBox: () => ({}), navPadding: () => 0} })
   room.setData = () => {}
   let initialized = 0
-  room.initRoom = options => { assert.equal(options.invite_token, 'invitation'); initialized++ }
-  room.onLoad({game_id: '42', invite_token: 'invitation'})
+  room.initRoom = options => { assert.equal(options.game_id, '42'); initialized++ }
+  room.onLoad({game_id: '42'})
   assert.equal(initialized, 0)
   ready()
   await Promise.resolve()
   assert.equal(initialized, 1)
-  room.onLoad({invite_token: 'invitation'})
+  room.onLoad({game_id: '42'})
   room._roomUnloaded = true
   ready()
   await Promise.resolve()
   assert.equal(initialized, 1)
-  console.log('PASS 邀请房间等待登录校验，卸载后不继续初始化')
+  console.log('PASS 房间等待登录校验，卸载后不继续初始化')
+
+  const redirects = []
+  const legacy = load('pages/room/room.js', app, { redirectTo: o => redirects.push(o.url) }, { '../../utils/score-tags': {SCORE_TAGS: [], PRESETS: []}, '../../utils/util': {capsuleBox: () => ({}), navPadding: () => 0} })
+  legacy.setData = () => {}
+  legacy.onLoad({game_id: '42', invite_token: 'a&b', seat: '3'})
+  assert.equal(redirects[0], '/pages/join/join?invite_token=a%26b&seat=3')
+  console.log('PASS 旧分享入口统一到入桌页并保留邀请、座位参数')
+
+  let logins = 0, joins = 0
+  app.ready = () => Promise.resolve()
+  app.ensureLogin = () => { logins++; return Promise.resolve('fresh') }
+  app.checkProfileNeeded = () => false
+  const join = load('pages/join/join.js', app, {redirectTo: o => redirects.push(o.url)}, {'../../utils/api': {genRequestID: () => 'id', post: (url, body) => { joins++; assert.equal(body.invite_token, 'invitation'); return Promise.reject({code:'UNAUTHORIZED'}) }}})
+  join.data = {...join.data, inviteToken:'invitation', seat:3, loading:false}
+  join.setData = d => Object.assign(join.data, d)
+  join.handleJoinError({code:'UNAUTHORIZED'})
+  assert(join.data.canRetry)
+  join.retryJoin()
+  join.retryJoin()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(logins, 1)
+  assert.equal(joins, 1)
+  assert.equal(join.data.seat, 3)
+  assert.equal(join.data.inviteToken, 'invitation')
+  assert(join.data.error.includes('登录已过期'))
+  assert.equal(join.data.joining, false)
+  join.handleJoinError({code:'ALREADY_IN_GAME', game_id:99})
+  assert.equal(join.data.inGameId, 99)
+  join.goMyRoom()
+  assert.equal(redirects.at(-1), '/pages/room/room?game_id=99')
+  for (const code of ['INVITE_INVALID','GAME_DISSOLVED','MEMBERS_LOCKED','GAME_ENDED']) { join.handleJoinError({code, game_id:42}); assert.equal(join.data.canRetry, false) }
+  assert.equal(join.data.endedGameId, 42)
+  join.goEndedGame()
+  assert.equal(redirects.at(-1), '/pages/game-detail/game-detail?game_id=42')
+  join.handleJoinError({code:'GAME_FULL',action:'BACK_TO_ROOM',game_id:42})
+  assert.equal(join.data.inGameId, 0)
+  assert(join.data.canRetry)
+  assert(join.data.error.includes('满员'))
+  join.handleJoinError({errMsg:'request:fail timeout'})
+  assert(join.data.error.includes('网络'))
+  join.openJoinedRoom({game_id:42})
+  assert.equal(redirects.at(-1), '/pages/room/room?game_id=42&seat=3')
+  console.log('PASS 登录重试防重复、邀请保留、满员/失效/结束/另一桌提示与对应入口')
 }
 main().catch(err => { console.error(err); process.exitCode = 1 })

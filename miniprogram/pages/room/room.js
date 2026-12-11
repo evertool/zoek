@@ -139,6 +139,11 @@ Page({
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     var cap = util.capsuleBox()
     this.setData({ navPadding: util.navPadding(), capsuleTop: cap.top, capsuleHeight: cap.height })
+    // 所有邀请统一进入入桌页，失败原因与登录重试保留在同一个页面。
+    if (options.invite_token) {
+      wx.redirectTo({ url: '/pages/join/join?invite_token=' + encodeURIComponent(options.invite_token) + (Number(options.seat) ? '&seat=' + Number(options.seat) : '') })
+      return
+    }
     // 冷启动先等待旧凭证校验与静默重登，避免用过期 token 并发请求。
     this._roomReady = false
     app.ready().then(() => {
@@ -162,13 +167,7 @@ Page({
     }
     wx.showShareMenu({ menus: ['shareAppMessage'] })
     this.applyScoreConfig()
-    if (this.data.inviteToken) {
-      // 邀请链接进入：先入台再加载。GET /games/:id 仅局内玩家可读，
-      // 受邀者未入台直接加载会 403「没有权限执行此操作」（join 幂等，已在局内直接返回成功）
-      this.joinThenLoad()
-    } else {
-      this.loadGame()
-    }
+    this.loadGame()
     if (!this._roomHidden) this.onShow()
   },
 
@@ -181,29 +180,6 @@ Page({
       var cols = Math.min(scoreTags.SCORE_TAGS.length, 6)
       this.setData({ presetAmounts: scoreTags.PRESETS.slice(), tagCols: cols })
     }.bind(this))
-  },
-
-  // 邀请链接进入的入台流程
-  joinThenLoad() {
-    api.post('/games/join', {
-      invite_token: this.data.inviteToken,
-      request_id: api.genRequestID()
-    }, { silent: true }).then(() => {
-      this.loadGame()
-    }).catch(err => {
-      // 房间互斥：已在别的牌台 → 跳去那局
-      var inGameID = err && err.game_id
-      if (inGameID && Number(inGameID) !== Number(this.data.gameID)) {
-        this.setData({ gameID: Number(inGameID) })
-        wx.redirectTo({ url: '/pages/room/room?game_id=' + inGameID })
-        return
-      }
-      // 已散台/已满员等原因加入失败：提示具体原因，再尝试加载（非玩家会显示加载失败）
-      if (err && err.message) {
-        wx.showToast({ title: err.message, icon: 'none' })
-      }
-      this.loadGame()
-    })
   },
 
   onShow() {
@@ -385,6 +361,13 @@ Page({
         this.leaveToHome()
         return
       }
+      if (err && err.code === 'UNAUTHORIZED') {
+        this._wsDesired = false
+        this.closeRoomWS()
+        this.stopPolling()
+        guard.ensure(true)
+        return
+      }
       this.setData({ loading: false, loadError: true })
     })
   },
@@ -554,7 +537,11 @@ Page({
     var mine = seats.find(function(s) { return s.player && s.player.isSelf })
     if (!mine || mine.seat === seat) return
     var target = seats.find(function(s) { return s.seat === seat })
-    if (!target || target.player) return // 目标位被占：坐哪都一样，不折腾
+    if (!target) return
+    if (target.player) {
+      this.showToast('邀请的座位已被占用，已保留当前座位')
+      return
+    }
     this.swapToEmptySeat(seat)
   },
 

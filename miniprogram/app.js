@@ -112,6 +112,7 @@ App({
   login(silent) {
     return new Promise((resolve, reject) => {
       wx.login({
+        timeout: 10000,
         success: (res) => {
           if (!res.code) {
             if (!silent) wx.showToast({ title: '登录失败', icon: 'none' })

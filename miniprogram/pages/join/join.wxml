@@ -1,7 +1,7 @@
 <!--pages/join/join.wxml — 扫码入台页 v4 白底卡通版-->
 <view class="page">
   <!-- 入台中 -->
-  <view class="join-state" wx:if="{{loading && !error}}">
+  <view class="join-state" wx:if="{{(loading || joining) && !error}}">
     <view class="join-tiles">
       <view class="join-tile join-tile-b mj-tile mj-tile-green anim-float-slow">發</view>
       <view class="join-tile join-tile-a mj-tile mj-tile-red anim-float">中</view>
@@ -21,7 +21,9 @@
     <view class="join-actions anim-fade-up delay-5">
       <button class="btn-primary" wx:if="{{profileBlocked}}" bindtap="goCompleteProfile">去完善头像昵称</button>
       <button class="btn-primary" wx:elif="{{inGameId}}" bindtap="goMyRoom">去我的房间</button>
-      <button class="btn-primary" wx:else bindtap="goHome">返回首页</button>
+      <button class="btn-primary" wx:elif="{{endedGameId}}" bindtap="goEndedGame">查看对局记录</button>
+      <button class="btn-primary" wx:elif="{{canRetry}}" bindtap="retryJoin">重试入桌</button>
+      <button class="btn-secondary join-home" bindtap="goHome">返回首页</button>
     </view>
   </view>
 

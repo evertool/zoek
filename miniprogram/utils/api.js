@@ -23,6 +23,7 @@ function request(method, path, data = {}, opts = {}) {
     wx.request({
       url: app.globalData.baseURL + path,
       method,
+      timeout: opts.timeout || 15000,
       data,
       header,
       success: (res) => {

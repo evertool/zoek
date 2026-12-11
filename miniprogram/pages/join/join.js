@@ -15,6 +15,8 @@ Page({
     profileBlocked: false,
     profileSheet: false,
     inGameId: 0,
+    endedGameId: 0,
+    canRetry: true,
     game: null
   },
 
@@ -44,7 +46,7 @@ Page({
     }
 
     if (!token) {
-      this.setData({ loading: false, error: '二维码已失效' })
+      this.setData({ loading: false, error: '邀请已失效，请联系牌友重新分享', canRetry: false })
       return
     }
 
@@ -54,27 +56,32 @@ Page({
 
   /** 等待静默登录完成 → 资料未完善则弹完善窗，否则直接入台 */
   bootstrap() {
+    if (this._bootstrapping || this.data.joining || this._unloaded) return
+    this._bootstrapping = true
     var that = this
     app.ready().then(function() {
+      if (that._unloaded) return
       return app.ensureLogin()
     }).then(function() {
+      if (that._unloaded) return
       if (app.checkProfileNeeded()) {
         that.setData({ loading: false, profileSheet: true })
         return
       }
       that.proceedJoin()
     }).catch(function() {
-      that.setData({ loading: false, error: '登录失败，请重试' })
-    })
+      if (!that._unloaded) that.setData({ loading: false, joining: false, canRetry: true, error: '登录未成功，请检查网络后重试，邀请信息已保留' })
+    }).then(function() { that._bootstrapping = false })
   },
 
   proceedJoin() {
+    if (this._unloaded || this.data.joining) return
     if (this.data.gameID) {
       this.joinByGameID(this.data.gameID)
     } else if (this.data.inviteToken) {
       this.tryJoin()
     } else {
-      this.setData({ loading: false, error: '二维码已失效' })
+      this.setData({ loading: false, error: '邀请已失效，请联系牌友重新分享', canRetry: false })
     }
   },
 
@@ -83,28 +90,45 @@ Page({
     api.post('/games/join', {
       game_id: gameID,
       request_id: api.genRequestID()
-    }, { silent: true }).then(res => {
-      wx.redirectTo({ url: `/pages/room/room?game_id=${res.game_id}${this.data.seat ? '&seat=' + this.data.seat : ''}` })
-    }).catch(err => this.handleJoinError(err))
+    }, { silent: true, timeout: 15000 }).then(res => this.openJoinedRoom(res)).catch(err => this.handleJoinError(err))
+  },
+
+  openJoinedRoom(res) {
+    if (this._unloaded) return
+    wx.redirectTo({
+      url: `/pages/room/room?game_id=${res.game_id}${this.data.seat ? '&seat=' + this.data.seat : ''}`,
+      fail: () => this.handleJoinError({ message: '已加入房间，但页面未打开，请重试' })
+    })
   },
 
   handleJoinError(err) {
-    // 已完结的台：房间已不存在，带去看对局记录详情（后端附 game_id）
-    if (err && err.code === 'GAME_ENDED' && err.game_id) {
-      wx.redirectTo({ url: '/pages/game-detail/game-detail?game_id=' + err.game_id })
-      return
+    if (this._unloaded) return
+    const code = err && err.code
+    const messages = {
+      UNAUTHORIZED: '登录已过期，请重试登录并继续入桌，邀请信息已保留',
+      GAME_FULL: '这张桌已满员，请联系牌友腾出位置后重试',
+      MEMBERS_LOCKED: '这张桌已锁定成员，暂时不能加入，请联系牌友',
+      INVITE_INVALID: '邀请已失效，请联系牌友重新分享',
+      GAME_DISSOLVED: '这张桌已经散了，请联系牌友重新开桌并分享邀请',
+      GAME_ENDED: '这张桌已结束，可以查看对局记录',
+      ALREADY_IN_GAME: '你已在另一张桌，请先回原房间；离桌后可回来重试',
+      SEAT_OCCUPIED: '邀请的座位已被占用，请联系牌友或重试入桌'
     }
-    if (err && err.action === 'BACK_TO_ROOM' && err.game_id) {
-      wx.redirectTo({ url: `/pages/room/room?game_id=${err.game_id}` })
-      return
-    }
-    if (err && err.code === 'ALREADY_IN_GAME') {
-      // 房间互斥：已在别的牌台，引导回去
-      this.setData({ loading: false, joining: false, inGameId: err.game_id || 0, error: err.message || '你已有一个进行中的房间' })
-      return
-    }
-    const msg = (err && err.message) || '加入失败'
-    this.setData({ loading: false, joining: false, error: msg })
+    this.setData({
+      loading: false, joining: false,
+      inGameId: code === 'ALREADY_IN_GAME' ? Number(err.game_id) || 0 : 0,
+      endedGameId: code === 'GAME_ENDED' ? Number(err.game_id) || 0 : 0,
+      canRetry: ['INVITE_INVALID', 'GAME_DISSOLVED', 'GAME_ENDED', 'MEMBERS_LOCKED'].indexOf(code) < 0,
+      error: messages[code] || (err && err.message) || '网络连接未成功，请检查网络后重试'
+    })
+  },
+
+  goEndedGame() {
+    if (this.data.endedGameId) wx.redirectTo({ url: '/pages/game-detail/game-detail?game_id=' + this.data.endedGameId })
+  },
+
+  onUnload() {
+    this._unloaded = true
   },
 
   goMyRoom() {
@@ -123,15 +147,7 @@ Page({
     api.post('/games/join', {
       invite_token: this.data.inviteToken,
       request_id: api.genRequestID()
-    }, { silent: true }).then(res => {
-      wx.redirectTo({ url: `/pages/room/room?game_id=${res.game_id}${this.data.seat ? '&seat=' + this.data.seat : ''}` })
-    }).catch(err => {
-      if (err && err.action === 'BACK_TO_ROOM' && err.game_id) {
-        wx.redirectTo({ url: `/pages/room/room?game_id=${err.game_id}` })
-        return
-      }
-      this.handleJoinError(err)
-    })
+    }, { silent: true, timeout: 15000 }).then(res => this.openJoinedRoom(res)).catch(err => this.handleJoinError(err))
   },
 
   // ===== 完善资料弹窗（可关闭，仅入台场景触发） =====
@@ -151,7 +167,8 @@ Page({
   },
 
   retryJoin() {
-    this.setData({ loading: true, error: '', joining: false, profileBlocked: false })
-    this.proceedJoin()
+    if (this._bootstrapping || this.data.joining) return
+    this.setData({ loading: true, error: '', joining: false, profileBlocked: false, inGameId: 0, endedGameId: 0 })
+    this.bootstrap()
   }
 })
