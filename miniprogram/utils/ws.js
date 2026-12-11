@@ -17,15 +17,24 @@ function createRoomSocket(opts) {
   var closedByUs = false
   var fired = false // onError/onClose 只回调一次
   var pingTimer = null
+  var openTimer = setTimeout(function() {
+    fireClose()
+  }, 10000)
 
   function fireClose() {
     if (fired) return
     fired = true
+    clearTimeout(openTimer)
     if (pingTimer) clearInterval(pingTimer)
-    if (!closedByUs && opts.onClose) opts.onClose()
+    if (!closedByUs) {
+      try { task.close({ code: 1000 }) } catch (e) {}
+      if (opts.onClose) opts.onClose()
+    }
   }
 
   task.onOpen(function() {
+    if (fired || closedByUs) return
+    clearTimeout(openTimer)
     if (opts.onOpen) opts.onOpen()
     // 客户端保活：25s 一跳，重置服务端读超时
     pingTimer = setInterval(function() {
@@ -34,6 +43,7 @@ function createRoomSocket(opts) {
   })
 
   task.onMessage(function(res) {
+    if (fired || closedByUs) return
     var msg
     try { msg = JSON.parse(res.data) } catch (e) { return }
     if (msg.type === 'ping') { send({ type: 'pong' }); return }
@@ -44,12 +54,15 @@ function createRoomSocket(opts) {
   task.onClose(function() { fireClose() })
 
   function send(obj) {
+    if (fired || closedByUs) return
     try { task.send({ data: JSON.stringify(obj) }) } catch (e) {}
   }
 
   return {
     close: function() {
       closedByUs = true
+      fired = true
+      clearTimeout(openTimer)
       if (pingTimer) clearInterval(pingTimer)
       try { task.close({ code: 1000 }) } catch (e) {}
     },

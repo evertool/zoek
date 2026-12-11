@@ -183,6 +183,10 @@ Page({
   },
 
   onShow() {
+    if (this._roomHidden) {
+      this._resumeProps = true
+      this._lastVoiceAdjId = undefined // 回来后更新流水，但不补播离开期间的得分播报。
+    }
     this._roomHidden = false
     // 已取消/散台离场中：不再发起任何加载
     if (this._leaving || !this._roomReady) return
@@ -197,6 +201,10 @@ Page({
   },
 
   onHide() {
+    this._gameFetchSeq = (this._gameFetchSeq || 0) + 1
+    this._ledgerFetchSeq = (this._ledgerFetchSeq || 0) + 1
+    this._propsFetchSeq = (this._propsFetchSeq || 0) + 1
+    this._propsFetching = false
     this._roomHidden = true
     this._wsDesired = false
     this.closeRoomWS()
@@ -207,6 +215,7 @@ Page({
 
   onUnload() {
     this._roomUnloaded = true
+    this._roomHidden = true
     this._wsDesired = false
     this.closeRoomWS()
     this.stopPolling()
@@ -220,11 +229,14 @@ Page({
     if (!app.globalData.token || !this.data.gameID) return
     var that = this
     this._wsRetry = this._wsRetry || 0
+    var generation = this._wsGeneration = (this._wsGeneration || 0) + 1
+    var current = function() { return generation === that._wsGeneration && that._wsDesired && !that._roomHidden && !that._roomUnloaded }
     this._ws = wsClient.createRoomSocket({
       baseURL: app.globalData.baseURL,
       token: app.globalData.token,
       gameID: this.data.gameID,
       onOpen: function() {
+        if (!current()) return
         that._wsRetry = 0
         that._wsReady = true
         // 长连接接管：停掉 4s 轮询；保留 30s 兜底刷新（防推送丢失）
@@ -233,6 +245,7 @@ Page({
         that.loadGame() // 打开瞬间全量同步一次，弥补断线窗口
       },
       onClose: function() {
+        if (!current()) return
         that._wsReady = false
         that._ws = null
         if (that._wsDesired) {
@@ -240,14 +253,22 @@ Page({
           that.startPolling() // 回落 4s 轮询
           // 指数退避重连
           var delay = Math.min(15000, 1000 * Math.pow(2, that._wsRetry++))
-          setTimeout(function() { that.connectRoomWS() }, delay)
+          that._wsReconnectTimer = setTimeout(function() {
+            that._wsReconnectTimer = null
+            if (current()) that.connectRoomWS()
+          }, delay)
         }
       },
-      onMessage: function(msg) { that.handleRoomPush(msg) }
+      onMessage: function(msg) { if (current()) that.handleRoomPush(msg) }
     })
   },
 
   closeRoomWS() {
+    this._wsGeneration = (this._wsGeneration || 0) + 1
+    if (this._wsReconnectTimer) {
+      clearTimeout(this._wsReconnectTimer)
+      this._wsReconnectTimer = null
+    }
     this._wsReady = false
     if (this._ws) {
       this._ws.close()
@@ -258,7 +279,7 @@ Page({
 
   // 服务端推送分发
   handleRoomPush(msg) {
-    if (this._leaving) return
+    if (this._leaving || this._roomHidden || this._roomUnloaded) return
     if (msg.type === 'prop') {
       var d = msg.data || {}
       // 自己发的道具本地已即时播放过（useProp 已把水位推到该 id），广播推回来自身时跳过
@@ -337,26 +358,20 @@ Page({
   },
 
   pollGame() {
-    if (!this.data.gameID || this._leaving) return
-    api.get('/games/' + this.data.gameID).then(res => {
-      this.applyGame(res, true)
-      // 已有弹窗时不打断用户操作
-      if (!this.data.showIncomingSwap && !this.data.showSwapModal) this.checkIncomingSwap()
-    }).catch(err => {
-      // 轮询中牌台没了：失去读权限（被移出）或被物理删除（取消开台 / 无流水散台 / 超时清理）
-      // —— 统一回首页，不再周期性弹 toast 或空转
-      if (err && (err.code === 'FORBIDDEN' || err.code === 'NOT_FOUND')) this.leaveToHome()
-    })
+    this.loadGame(true)
   },
 
-  loadGame() {
-    if (this._leaving) return
-    this.setData({ loading: true, loadError: false })
-    api.get('/games/' + this.data.gameID).then(res => {
-      this.applyGame(res, false)
+  loadGame(poll) {
+    if (!this.data.gameID || this._leaving || this._roomHidden || this._roomUnloaded) return
+    var seq = this._gameFetchSeq = (this._gameFetchSeq || 0) + 1
+    var current = () => seq === this._gameFetchSeq && !this._roomHidden && !this._roomUnloaded && !this._leaving
+    if (!poll) this.setData({ loading: true, loadError: false })
+    api.get('/games/' + this.data.gameID, {}, { silent: true }).then(res => {
+      if (!current()) return
+      this.applyGame(res, !!poll)
+      if (poll) this.checkIncomingSwapGuarded()
     }).catch(err => {
-      // 非局内玩家（403）或牌台已被删掉（404，无流水的台取消/散台即物理删除）：
-      // 停掉轮询/长连接，跳回首页，不在本页反复弹「没有权限」或停在死掉的房间页
+      if (!current()) return
       if (err && (err.code === 'FORBIDDEN' || err.code === 'NOT_FOUND')) {
         this.leaveToHome()
         return
@@ -368,7 +383,7 @@ Page({
         guard.ensure(true)
         return
       }
-      this.setData({ loading: false, loadError: true })
+      if (!poll) this.setData({ loading: false, loadError: true })
     })
   },
 
@@ -547,6 +562,8 @@ Page({
 
   // 流水账单：取自转分（adjustment）记录，展示"我转给谁 / 谁转给我"（局概念已移除，按时间自然排列）
   loadLedger() {
+    if (this._roomHidden || this._roomUnloaded || this._leaving) return
+    var seq = this._ledgerFetchSeq = (this._ledgerFetchSeq || 0) + 1
     // ID 统一转数字：避免缓存恢复出字符串导致「我」识别失败、头像取错人
     var myPlayerID = 0
     var infoByPlayer = {}
@@ -557,7 +574,8 @@ Page({
       if (Number(p.user_id) === Number(app.globalData.userID)) myPlayerID = Number(p.player_id)
     }
 
-    api.get('/games/' + this.data.gameID + '/adjustments').then(res => {
+    api.get('/games/' + this.data.gameID + '/adjustments', {}, { silent: true }).then(res => {
+      if (seq !== this._ledgerFetchSeq || this._roomHidden || this._roomUnloaded || this._leaving) return
       var list = (res.adjustments || []).slice()
       // 最新的排最上面（不依赖后端返回顺序）
       list.sort(function(a, b) {
@@ -1492,6 +1510,7 @@ Page({
   // ③ 队列上限 4 条，超出丢最旧 ④ kick 可见性在入队前过滤（不占队列）
   // isOwn=自己发的：插队最前（本地即时反馈优先）
   enqueueProp(type, fromPID, toPID, evID, isOwn) {
+    if (this._roomHidden || this._roomUnloaded || this._leaving) return
     if (type === 'kick') {
       var me = this.myPlayerID()
       if (Number(fromPID) !== me && Number(toPID) !== me) return
@@ -1587,7 +1606,9 @@ Page({
 
   loadProps() {
     var that = this
-    if (!this.data.gameID || this._leaving || this._propsFetching) return
+    if (!this.data.gameID || this._leaving || this._roomHidden || this._roomUnloaded || this._propsFetching) return
+    var seq = this._propsFetchSeq = (this._propsFetchSeq || 0) + 1
+    var current = function() { return seq === that._propsFetchSeq && !that._roomHidden && !that._roomUnloaded && !that._leaving }
     this._propsFetching = true
     // 水位来源优先级：本页实例 → storage（跨次进房延续）
     var hasWM = this._lastPropId !== undefined
@@ -1595,16 +1616,20 @@ Page({
     // 该桌从未记录过水位：先向服务器要当前最大事件 id 建水位（绝不回放历史）。
     // ⚠️ 不能用 since_id=0 的列表尾部建水位——后端 LIMIT 50 截断会让水位停在半路，
     //    之后每轮轮询把剩余历史分批当新事件回放（每次几十条动画并发炸屏）
-    if (!hasWM && this._lastPropId === 0) {
-      api.get('/games/' + this.data.gameID + '/props?latest=1').then(function(r) {
+    if (this._resumeProps || (!this._propsBaselineReady && this._lastPropId === 0)) {
+      api.get('/games/' + this.data.gameID + '/props?latest=1', {}, { silent: true }).then(function(r) {
+        if (!current()) return
+        that._resumeProps = false
+        that._propsBaselineReady = true
         that._propsFetching = false
         that.bumpPropWM(r.max_id || 0)
       }).catch(function() {
-        that._propsFetching = false
+        if (current()) that._propsFetching = false
       })
       return
     }
-    api.get('/games/' + this.data.gameID + '/props?since_id=' + this._lastPropId).then(function(res) {
+    api.get('/games/' + this.data.gameID + '/props?since_id=' + this._lastPropId, {}, { silent: true }).then(function(res) {
+      if (!current()) return
       that._propsFetching = false
       var evs = res.props || []
       if (!evs.length) return
@@ -1617,13 +1642,16 @@ Page({
         if (fresh) that.enqueueProp(ev.type, Number(ev.from_player_id), Number(ev.to_player_id), Number(ev.id) || 0, false)
       }
     }).catch(function() {
-      that._propsFetching = false
+      if (current()) that._propsFetching = false
     })
   },
 
   // 统一登记 fx 定时器：onHide/onUnload 一次清干净，防状态残留
   fxTimeout(fn, ms) {
-    var t = setTimeout(fn, ms)
+    var that = this
+    var t = setTimeout(function() {
+      if (!that._roomHidden && !that._roomUnloaded && !that._leaving) fn()
+    }, ms)
     this._fxTimers = this._fxTimers || []
     this._fxTimers.push(t)
     return t
@@ -2094,6 +2122,7 @@ Page({
   // 并发：fx.gives 是数组，不同席位对（A→C 与 B→C）并行各播各的；
   // 仅同一对席位重复给分时去重（同航线两批筹码会叠在一起看不清）。
   playGiveFx(fromPlayerId, toPlayerId, amount) {
+    if (this._roomHidden || this._roomUnloaded || this._leaving) return
     var that = this
     fromPlayerId = Number(fromPlayerId)
     toPlayerId = Number(toPlayerId)
@@ -2124,7 +2153,8 @@ Page({
         for (var m = 0; m < cur.length; m++) {
           if (cur[m].from === fromPos && cur[m].to === toPos) return
         }
-        var key = 'g' + (++that._giveSeq)
+        that._giveSeq = (that._giveSeq || 0) + 1
+        var key = 'g' + that._giveSeq
         var item = {
           key: key, amount: amount,
           from: fromPos, to: toPos,
@@ -2160,12 +2190,14 @@ Page({
 
   // 头像中心坐标（px，相对 .table-stage 左上角，附带舞台宽高用于边界防裁切）
   getAvatarCenter(pos, cb) {
+    var that = this
     var q = wx.createSelectorQuery().in(this)
     q.select('.table-stage').boundingClientRect()
     q.select('.side-' + pos + ' .seat-avatar').boundingClientRect()
     q.exec(function(res) {
       var stage = res && res[0]
       var av = res && res[1]
+      if (that._roomHidden || that._roomUnloaded || that._leaving) return
       if (!stage || !av) return cb(null)
       cb({
         x: av.left + av.width / 2 - stage.left,
