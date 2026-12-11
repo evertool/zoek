@@ -4,7 +4,7 @@
   },
   "navigationStyle": "custom",
   "enablePullDownRefresh": true,
-  "navigationBarTitleText": "打牌计分-双發",
+  "navigationBarTitleText": "双发计分",
   "navigationBarBackgroundColor": "#f4f7f4",
   "navigationBarTextStyle": "black",
   "backgroundColor": "#f4f7f4"

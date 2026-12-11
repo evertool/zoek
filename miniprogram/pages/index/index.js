@@ -268,7 +268,7 @@ Page({
       }
     }
     return {
-      title: '打牌计分-双發 — 好友打牌计分记账神器',
+      title: '双发计分 — 好友打牌计分记账神器',
       path: '/pages/index/index',
       imageUrl: '/assets/share/share-brand.jpg'
     }

@@ -1,5 +1,5 @@
 const diagnostics = require('./utils/diagnostics')
-// app.js — 得闲开台小程序入口
+// app.js — 双发计分小程序入口
 const api = require('./utils/api')
 const util = require('./utils/util')
 

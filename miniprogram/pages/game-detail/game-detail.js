@@ -214,7 +214,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '「' + (this.data.detail ? this.data.detail.gameName : '打牌计分-双發') + '」对局明细',
+      title: '「' + (this.data.detail ? this.data.detail.gameName : '双发计分') + '」对局明细',
       path: '/pages/history/history',
       imageUrl: '/assets/share/share-brand.jpg'
     }
