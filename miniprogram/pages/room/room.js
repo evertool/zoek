@@ -1,4 +1,5 @@
 // pages/room/room.js — 台间页 v6 Stitch 100% 还原
+const diagnostics = require('../../utils/diagnostics')
 const app = getApp()
 const api = require('../../utils/api')
 const util = require('../../utils/util')
@@ -184,6 +185,7 @@ Page({
 
   onShow() {
     if (this._roomHidden) {
+      diagnostics.record('room_resume')
       this._resumeProps = true
       this._lastVoiceAdjId = undefined // 回来后更新流水，但不补播离开期间的得分播报。
     }
@@ -231,12 +233,14 @@ Page({
     this._wsRetry = this._wsRetry || 0
     var generation = this._wsGeneration = (this._wsGeneration || 0) + 1
     var current = function() { return generation === that._wsGeneration && that._wsDesired && !that._roomHidden && !that._roomUnloaded }
+    diagnostics.record('ws_connect', {attempt: this._wsRetry + 1})
     this._ws = wsClient.createRoomSocket({
       baseURL: app.globalData.baseURL,
       token: app.globalData.token,
       gameID: this.data.gameID,
       onOpen: function() {
         if (!current()) return
+        diagnostics.record('ws_open')
         that._wsRetry = 0
         that._wsReady = true
         // 长连接接管：停掉 4s 轮询；保留 30s 兜底刷新（防推送丢失）
@@ -246,6 +250,7 @@ Page({
       },
       onClose: function() {
         if (!current()) return
+        diagnostics.record('ws_close')
         that._wsReady = false
         that._ws = null
         if (that._wsDesired) {
@@ -253,6 +258,7 @@ Page({
           that.startPolling() // 回落 4s 轮询
           // 指数退避重连
           var delay = Math.min(15000, 1000 * Math.pow(2, that._wsRetry++))
+          diagnostics.record('ws_retry', {attempt: that._wsRetry, delay: delay})
           that._wsReconnectTimer = setTimeout(function() {
             that._wsReconnectTimer = null
             if (current()) that.connectRoomWS()

@@ -6,7 +6,7 @@ const path = require('path')
 const root = path.resolve(__dirname, '../miniprogram')
 function load(file, app, wx, deps = {}) {
   let page
-  const sandbox = { getApp: () => app, wx, console, Page: p => { page = p }, module: { exports: {} }, require: name => deps[name] || {}, setTimeout, clearTimeout, setInterval, clearInterval }
+  const sandbox = { getApp: () => app, wx, console, Page: p => { page = p }, module: { exports: {} }, require: name => name.includes('diagnostics') ? {record(){}, endpoint: () => '/other', errorCode: () => 'UNKNOWN'} : deps[name] || {}, setTimeout, clearTimeout, setInterval, clearInterval }
   vm.runInNewContext(fs.readFileSync(path.join(root, file), 'utf8'), sandbox)
   return page || sandbox.module.exports
 }

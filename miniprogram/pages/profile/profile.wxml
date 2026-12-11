@@ -6,6 +6,7 @@
     <view class="empty-text">未登录</view>
     <view class="text-secondary" style="margin-top: 8rpx;">登录后即可开局记分</view>
     <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登录</button>
+    <button class="btn-secondary" style="margin-top: 24rpx;" bindtap="openDiagnostics">问题诊断</button>
   </view>
 
   <!-- 已登录 -->
@@ -192,6 +193,11 @@
             <view class="pf-menu-right">
               <text class="pf-menu-arrow">›</text>
             </view>
+          </view>
+          <view class="pf-menu-divider"></view>
+          <view class="pf-menu-item pf-menu-item-slim" bindtap="openDiagnostics">
+            <text class="pf-menu-slim-label">问题诊断</text>
+            <view class="pf-menu-right"><text class="pf-menu-right-text">复制诊断信息</text><text class="pf-menu-arrow">›</text></view>
           </view>
           <view class="pf-menu-divider"></view>
           <view class="pf-menu-item pf-menu-item-slim" bindtap="showAbout">

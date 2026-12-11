@@ -1,3 +1,4 @@
+const diagnostics = require('./utils/diagnostics')
 // app.js — 得闲开台小程序入口
 const api = require('./utils/api')
 const util = require('./utils/util')
@@ -110,12 +111,16 @@ App({
   /** 微信登录流程（仅获取 code → 后端换 token）
    * @param {boolean} silent — 静默登录（启动时自动调用），失败不弹 toast */
   login(silent) {
+    const started = Date.now()
+    this._diagnosticLoginAttempt = (this._diagnosticLoginAttempt || 0) + 1
+    diagnostics.record('login_start', {attempt: this._diagnosticLoginAttempt})
     return new Promise((resolve, reject) => {
       wx.login({
         timeout: 10000,
         success: (res) => {
           if (!res.code) {
             if (!silent) wx.showToast({ title: '登录失败', icon: 'none' })
+            diagnostics.record('login_fail', {code: 'NO_CODE', duration: Date.now() - started})
             reject(new Error('no code'))
             return
           }
@@ -135,13 +140,17 @@ App({
             this.globalData.needProfile = data.need_profile !== undefined
               ? !!data.need_profile
               : (!this.globalData.nickname || !this.globalData.avatarURL)
+            diagnostics.record('login_ok', {duration: Date.now() - started})
+            this._diagnosticLoginAttempt = 0
             resolve(data.token)
           }).catch(err => {
+            diagnostics.record('login_fail', {code: diagnostics.errorCode(err), duration: Date.now() - started})
             if (!silent) wx.showToast({ title: '登录失败', icon: 'none' })
             reject(err)
           })
         },
-        fail: () => {
+        fail: (err) => {
+          diagnostics.record('login_fail', {code: diagnostics.errorCode(err), duration: Date.now() - started})
           if (!silent) wx.showToast({ title: '登录失败', icon: 'none' })
           reject(new Error('wx.login failed'))
         }

@@ -1,6 +1,7 @@
 // pages/join/join.js — 扫码入台页
 // 审核合规：进入即静默登录并直接尝试入台；资料未完善时弹出「可关闭」的完善弹窗，
 // 拒绝后停留在本页给出说明与重开入口，不强制跳转、不重复弹窗。
+const diagnostics = require('../../utils/diagnostics')
 const app = getApp()
 const api = require('../../utils/api')
 
@@ -103,6 +104,7 @@ Page({
 
   handleJoinError(err) {
     if (this._unloaded) return
+    diagnostics.record('join_fail', {code: diagnostics.errorCode(err)})
     const code = err && err.code
     const messages = {
       UNAUTHORIZED: '登录已过期，请重试登录并继续入桌，邀请信息已保留',

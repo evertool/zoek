@@ -1,3 +1,4 @@
+const diagnostics = require('./diagnostics')
 // utils/api.js — 后端 API 请求封装
 // 注意：这里不要在模块顶层调用 getApp() —— app.js 顶层 require 本文件时 App 尚未创建，
 // 拿到的是 undefined。所有请求函数内部都各自 getApp() 取最新实例。
@@ -13,6 +14,7 @@
 function request(method, path, data = {}, opts = {}) {
   return new Promise((resolve, reject) => {
     const app = getApp()
+    const started = Date.now()
     const header = {
       'Content-Type': 'application/json'
     }
@@ -27,6 +29,7 @@ function request(method, path, data = {}, opts = {}) {
       data,
       header,
       success: (res) => {
+        if (res.statusCode >= 400) diagnostics.record('api_fail', {method: method, endpoint: diagnostics.endpoint(path), status: res.statusCode, code: diagnostics.errorCode(res.data), duration: Date.now() - started})
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data)
         } else if (res.statusCode === 401) {
@@ -57,6 +60,7 @@ function request(method, path, data = {}, opts = {}) {
         }
       },
       fail: (err) => {
+        diagnostics.record('api_fail', {method: method, endpoint: diagnostics.endpoint(path), code: diagnostics.errorCode(err), duration: Date.now() - started})
         if (!opts.silent) {
           wx.showToast({ title: '服务器开小差了，请稍后重试', icon: 'none' })
         }
@@ -98,6 +102,7 @@ function put(path, data = {}, opts = {}) {
 function getBinary(path, opts = {}) {
   return new Promise((resolve, reject) => {
     const app = getApp()
+    const started = Date.now()
     const header = {}
     if (app.globalData.token) {
       header['Authorization'] = 'Bearer ' + app.globalData.token
@@ -108,6 +113,7 @@ function getBinary(path, opts = {}) {
       responseType: 'arraybuffer',
       header,
       success: (res) => {
+        if (res.statusCode >= 400) diagnostics.record('api_fail', {method: 'GET', endpoint: diagnostics.endpoint(path), status: res.statusCode, duration: Date.now() - started})
         if (res.statusCode >= 200 && res.statusCode < 300 && res.data && res.data.byteLength) {
           resolve(res.data)
           return
@@ -125,6 +131,7 @@ function getBinary(path, opts = {}) {
         reject(err)
       },
       fail: (err) => {
+        diagnostics.record('api_fail', {method: 'GET', endpoint: diagnostics.endpoint(path), code: diagnostics.errorCode(err), duration: Date.now() - started})
         if (!opts.silent) wx.showToast({ title: '服务器开小差了，请稍后重试', icon: 'none' })
         reject(err)
       }

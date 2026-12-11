@@ -32,7 +32,7 @@ async function main() {
   const app={globalData:{token:'t',baseURL:'https://example.invalid',userID:1}}
   const api={get:url=>new Promise((resolve,reject)=>requests.push({url,resolve,reject}))}
   const roomTime=runtime()
-  load('pages/room/room.js',{...roomTime,getApp:()=>app,wx:{getStorageSync:()=>0,setStorageSync:()=>{}},Page:p=>page=p,require:name=>({'../../utils/api':api,'../../utils/score-tags':{SCORE_TAGS:[],PRESETS:[]},'../../utils/guard':{pass:()=>true},'../../utils/ws':{createRoomSocket:opts=>{connections.push(opts);return {close(){}}}}}[name]||{})})
+  load('pages/room/room.js',{...roomTime,getApp:()=>app,wx:{getStorageSync:()=>0,setStorageSync:()=>{}},Page:p=>page=p,require:name=>name.includes('diagnostics') ? {record(){}} : ({'../../utils/api':api,'../../utils/score-tags':{SCORE_TAGS:[],PRESETS:[]},'../../utils/guard':{pass:()=>true},'../../utils/ws':{createRoomSocket:opts=>{connections.push(opts);return {close(){}}}}}[name]||{})})
   const room={...page,data:{...page.data,gameID:42,loading:false},setData(d){Object.assign(this.data,d)},_roomReady:true}
   const applied=[];room.applyGame=res=>applied.push(res.version)
   room.loadGame();room.loadGame();requests[1].resolve({version:2});await tick();requests[0].resolve({version:1});await tick();assert.deepEqual(applied,[2])

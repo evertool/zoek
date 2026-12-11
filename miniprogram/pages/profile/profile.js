@@ -1,4 +1,5 @@
 // pages/profile/profile.js — 我的页 v7 · docs/design/me 100% 还原
+const diagnostics = require('../../utils/diagnostics')
 const app = getApp()
 const api = require('../../utils/api')
 const util = require('../../utils/util')
@@ -503,6 +504,23 @@ Page({
 
   closeSafety() {
     this.setData({ showSafetyPanel: false })
+  },
+
+  openDiagnostics() {
+    wx.showModal({
+      title: '问题诊断',
+      content: '本机保留最近 ' + diagnostics.read().length + ' 条记录（最多 100 条）。包含时间、页面、错误码和重连过程，不含登录凭证、邀请信息或个人资料，不自动上传。复制后可发给开发者排查。',
+      confirmText: '复制信息',
+      success: (res) => { if (res.confirm) this.copyDiagnostics() }
+    })
+  },
+
+  copyDiagnostics() {
+    wx.setClipboardData({
+      data: diagnostics.report(),
+      success: () => wx.showToast({ title: '诊断信息已复制', icon: 'none' }),
+      fail: () => wx.showToast({ title: '复制失败，请重试', icon: 'none' })
+    })
   },
 
   showAbout() {
