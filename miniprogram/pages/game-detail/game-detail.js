@@ -1,3 +1,4 @@
+const brand = require('../../config/brand')
 // pages/game-detail/game-detail.js — 牌局结算明细页（全场收支总览 + 转分实时流水）
 const app = getApp()
 const api = require('../../utils/api')
@@ -214,7 +215,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '「' + (this.data.detail ? this.data.detail.gameName : '双发计分') + '」对局明细',
+      title: '「' + (this.data.detail ? this.data.detail.gameName : brand.name) + '」对局明细',
       path: '/pages/history/history',
       imageUrl: '/assets/share/share-brand.jpg'
     }

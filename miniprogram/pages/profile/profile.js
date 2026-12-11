@@ -1,3 +1,4 @@
+const brand = require('../../config/brand')
 // pages/profile/profile.js — 我的页 v7 · docs/design/me 100% 还原
 const diagnostics = require('../../utils/diagnostics')
 const app = getApp()
@@ -28,6 +29,9 @@ const STAR_ORDINALS = ['首星', '第二星', '第三星', '第四星', '第五�
 
 Page({
   data: {
+    brandName: brand.name,
+    brandCompany: brand.company,
+    brandVersion: brand.version,
     showDiagnosticsPanel: false,
     diagnosticsText: '',
     diagnosticsCount: 0,
@@ -75,7 +79,7 @@ Page({
       {
         title: '一、关于本工具',
         items: [
-          '「双发计分」由佛山数匠科技软件有限公司开发，是一款供牌友自行记分、查看战绩的休闲娱乐工具。所有积分只是屏幕上的数字，不具备任何货币价值，亦不可兑换现金、实物或其他利益。'
+          '「' + brand.name + '」由' + brand.company + '开发，是一款供牌友自行记分、查看战绩的休闲娱乐工具。所有积分只是屏幕上的数字，不具备任何货币价值，亦不可兑换现金、实物或其他利益。'
         ]
       },
       {
@@ -552,7 +556,7 @@ Page({
   },
 
   showAbout() {
-    this.showToast('双发计分 v1.3.1 (Build 2026)')
+    this.showToast(brand.name + ' v' + brand.version + ' (Build 2026)')
   },
 
   showToast(msg) {

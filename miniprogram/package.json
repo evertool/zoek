@@ -4,7 +4,9 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "sync:brand": "node ../scripts/sync-mp-brand.js",
+    "check:brand": "node ../scripts/sync-mp-brand.js --check"
   },
   "keywords": [],
   "author": "",

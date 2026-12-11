@@ -287,6 +287,8 @@ async function testScoreTagsConfig() {
 }
 
 ;(async () => {
+  require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'sync-mp-brand.js'), '--check'], { stdio: 'inherit' })
+  require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'check-mp-brand.js')], { stdio: 'inherit' })
   testBaseURL()
   await testIndexRetry()
   testEnhanceDeps()

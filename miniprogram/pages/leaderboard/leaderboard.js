@@ -1,3 +1,4 @@
+const brand = require('../../config/brand')
 // pages/leaderboard/leaderboard.js — 雀友榜 v6 Stitch 100% 还原
 const app = getApp()
 const api = require('../../utils/api')
@@ -200,7 +201,7 @@ Page({
         }
       }
       return {
-        title: '双发计分 — 好友打牌计分记账神器',
+        title: brand.name + ' — ' + brand.tagline,
         path: '/pages/index/index',
         imageUrl: '/assets/share/share-brand.jpg'
       }

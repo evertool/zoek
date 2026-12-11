@@ -1,3 +1,4 @@
+const brand = require('../config/brand')
 // utils/poster.js — 对局战绩海报 Canvas 2D 绘制引擎（750×1180 竖版）
 // 复用 game-detail 已拉取的 history 数据与 game-chart 同款累计走势算法，零后端改造即可绘制高清战绩图。
 
@@ -370,7 +371,7 @@ function drawMiniTrendChart(ctx, box, players, seriesMap) {
 }
 
 /**
- * 绘制底部小程序码或降级双发计分品牌标
+ * 绘制底部小程序码或降级产品品牌标
  */
 function drawQrOrFallback(ctx, qrImg, x, y, size) {
   ctx.save()
@@ -393,10 +394,10 @@ function drawQrOrFallback(ctx, qrImg, x, y, size) {
   ctx.stroke()
 
   ctx.fillStyle = '#005235'
-  ctx.font = 'bold ' + Math.min(26, Math.floor((size - 16) / 4)) + 'px -apple-system, BlinkMacSystemFont, sans-serif'
+  ctx.font = 'bold ' + Math.min(26, Math.floor((size - 16) / brand.name.length)) + 'px -apple-system, BlinkMacSystemFont, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('双发计分', x + size / 2, y + size / 2 - 14)
+  ctx.fillText(brand.name, x + size / 2, y + size / 2 - 14)
 
   ctx.fillStyle = '#3f4943'
   ctx.font = '16px -apple-system, BlinkMacSystemFont, sans-serif'
@@ -459,7 +460,7 @@ function renderMatchPoster(canvasNode, payload) {
     ctx.restore()
 
     // 品牌胶囊（按实际文字宽度自适应留白，避免不同机型字体撑满边框）
-    var brandText = '双发计分 · 战绩单'
+    var brandText = brand.name + ' · 战绩单'
     ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, sans-serif'
     var brandPillW = Math.ceil(ctx.measureText(brandText).width) + 44
     roundRectPath(ctx, 36, 32, brandPillW, 40, 20)
@@ -660,7 +661,7 @@ function renderMatchPoster(canvasNode, payload) {
     ctx.textBaseline = 'middle'
     ctx.fillStyle = '#0b1c30'
     ctx.font = 'bold 30px -apple-system, BlinkMacSystemFont, sans-serif'
-    ctx.fillText('双发计分', 64, footY + 52)
+    ctx.fillText(brand.name, 64, footY + 52)
 
     ctx.fillStyle = '#3f4943'
     ctx.font = '22px -apple-system, BlinkMacSystemFont, sans-serif'

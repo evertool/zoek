@@ -201,9 +201,9 @@
           </view>
           <view class="pf-menu-divider"></view>
           <view class="pf-menu-item pf-menu-item-slim" bindtap="showAbout">
-            <text class="pf-menu-slim-label">关于双发计分</text>
+            <text class="pf-menu-slim-label">关于{{brandName}}</text>
             <view class="pf-menu-right">
-              <text class="pf-menu-right-text pf-menu-mono">v1.3.1</text>
+              <text class="pf-menu-right-text pf-menu-mono">v{{brandVersion}}</text>
               <text class="pf-menu-arrow">›</text>
             </view>
           </view>
@@ -217,7 +217,7 @@
 
       <!-- 底部签名 -->
       <view class="pf-footer">
-        <text class="pf-footer-text">佛山数匠科技 · 双发计分</text>
+        <text class="pf-footer-text">{{brandCompany}} · {{brandName}}</text>
       </view>
     </view>
   </block>
@@ -347,7 +347,7 @@
       </view>
       <scroll-view class="pf-sp-scroll" scroll-y="true">
         <view class="pf-sp-lead">
-          <text class="pf-sp-lead-text">双发计分是一款纯积分记分工具，不涉及任何金钱往来。下面说明我们收集哪些信息、如何使用，以及使用规范。</text>
+          <text class="pf-sp-lead-text">{{brandName}}是一款纯积分记分工具，不涉及任何金钱往来。下面说明我们收集哪些信息、如何使用，以及使用规范。</text>
         </view>
         <view class="pf-sp-section" wx:for="{{safetySections}}" wx:for-item="sec" wx:key="title">
           <view class="pf-sp-h">
@@ -355,7 +355,7 @@
           </view>
           <text class="pf-sp-p" wx:for="{{sec.items}}" wx:for-item="line" wx:key="*this">{{line}}</text>
         </view>
-        <text class="pf-sp-updated">本守则更新于 2026年11月29日 · 双发计分</text>
+        <text class="pf-sp-updated">本守则更新于 2026年11月29日 · {{brandName}}</text>
       </scroll-view>
     </view>
   </view>

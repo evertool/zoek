@@ -1,3 +1,4 @@
+const brand = require('../../config/brand')
 // pages/game-chart/game-chart.js — 图表分析页（累计走势 + 战局复盘 + 逐笔流水条形图 + 标签分析）
 // 局概念已移除：走势与条形图全部以「逐笔转分流水」为步进，不再按局取数
 const app = getApp()
@@ -701,7 +702,7 @@ Page({
   onShareAppMessage() {
     var title = this.data.detail && this.data.detail.gameName
       ? '「' + this.data.detail.gameName + '」积分走势与战局复盘'
-      : '双发计分 — 积分走势与战局复盘'
+      : brand.name + ' — 积分走势与战局复盘'
     return {
       title: title,
       path: '/pages/game-chart/game-chart?game_id=' + this.data.gameID,
@@ -712,7 +713,7 @@ Page({
   onShareTimeline() {
     var title = this.data.detail && this.data.detail.gameName
       ? '「' + this.data.detail.gameName + '」积分走势与战局复盘'
-      : '双发计分 — 积分走势与战局复盘'
+      : brand.name + ' — 积分走势与战局复盘'
     return {
       title: title,
       query: 'game_id=' + this.data.gameID,

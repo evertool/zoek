@@ -1,7 +1,7 @@
 {
   "miniprogramRoot": "./",
   "projectname": "zoek",
-  "description": "双发计分 - 好友打牌计分记账小程序",
+  "description": "雀友伴 - 好友麻将计分工具",
   "appid": "wx0ea5f9ff2362fae9",
   "setting": {
     "urlCheck": false,

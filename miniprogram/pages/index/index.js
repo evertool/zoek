@@ -1,3 +1,4 @@
+const brand = require('../../config/brand')
 // pages/index/index.js — 首页
 const app = getApp()
 const api = require('../../utils/api')
@@ -268,7 +269,7 @@ Page({
       }
     }
     return {
-      title: '双发计分 — 好友打牌计分记账神器',
+      title: brand.name + ' — ' + brand.tagline,
       path: '/pages/index/index',
       imageUrl: '/assets/share/share-brand.jpg'
     }
