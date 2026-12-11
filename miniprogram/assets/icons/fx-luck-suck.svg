@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="suckGlow" cx="50%" cy="62%" r="46%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7"/>
+      <stop offset="70%" stop-color="#fbbf24" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- 吸气金色柔光 -->
+  <circle cx="50" cy="62" r="42" fill="url(#suckGlow)"/>
+  <!-- 吸入气流风线（左右向嘴部汇聚） -->
+  <path d="M12 42 Q28 46 39 59" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <path d="M88 42 Q72 46 61 59" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <path d="M16 74 Q30 70 40 65" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M84 74 Q70 70 60 65" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 卡通吸气嘟嘟嘴（O形用力猛吸） -->
+  <ellipse cx="50" cy="64" rx="13" ry="15" fill="#fb7185" stroke="#fff1f2" stroke-width="2.5"/>
+  <ellipse cx="50" cy="64" rx="7.5" ry="9.5" fill="#881337"/>
+  <!-- 嘴唇高光 -->
+  <ellipse cx="46" cy="57" rx="3" ry="1.8" fill="#ffffff" opacity="0.85"/>
+  <!-- 腮红 -->
+  <ellipse cx="28" cy="58" rx="6" ry="3.5" fill="#fda4af" opacity="0.7"/>
+  <ellipse cx="72" cy="58" rx="6" ry="3.5" fill="#fda4af" opacity="0.7"/>
+</svg>

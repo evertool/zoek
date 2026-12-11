@@ -22,7 +22,7 @@ func NewPropHandler(s *store.Store) *PropHandler {
 }
 
 // CreateProp handles POST /api/v1/games/:game_id/props
-// body: { to_player_id: int, type: "slipper|tea|kick|flower|dimsum" }
+// body: { to_player_id: int, type: "slipper|tea|kick|flower|dimsum|luck|firework|smoke" }
 func (h *PropHandler) CreateProp(c *gin.Context) {
 	gameID, err := strconv.ParseInt(c.Param("game_id"), 10, 64)
 	if err != nil {

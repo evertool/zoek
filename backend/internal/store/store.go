@@ -2726,11 +2726,14 @@ func (s *Store) GetRoundScores(roundID int64) ([]RoundScore, error) {
 
 // propTypeValid 席位互动道具类型白名单（与前端道具盒一一对应）。
 var propTypeValid = map[string]bool{
-	"slipper": true, // 扔飞拖鞋
-	"tea":     true, // 斟杯靓茶
-	"kick":    true, // 台下猛踢（仅发送者与目标可见）
-	"flower":  true, // 花儿谢了
-	"dimsum":  true, // 送件点心
+	"slipper":  true, // 扔飞拖鞋
+	"tea":      true, // 斟杯靓茶
+	"kick":     true, // 台下猛踢（仅发送者与目标可见）
+	"flower":   true, // 花儿谢了
+	"dimsum":   true, // 丢番茄
+	"luck":     true, // 吸口欧气
+	"firework": true, // 放礼花
+	"smoke":    true, // 扔烟雾弹
 }
 
 // CreatePropEvent 记录一次道具互动（发送者与目标须为该桌在座玩家）。

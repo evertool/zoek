@@ -328,6 +328,30 @@ function dingBell() {
   } catch (e) {}
 }
 
+// 8. 吸口欧气：升调竖琴琶音 + 闪耀高频尾音
+function luckAbsorb() {
+  var c = getCtx()
+  if (!c) return
+  try {
+    var now = c.currentTime
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+    for (var i = 0; i < notes.length; i++) {
+      var t = now + i * 0.08
+      var osc = c.createOscillator()
+      var g = c.createGain()
+      osc.type = i >= 4 ? 'triangle' : 'sine'
+      osc.frequency.setValueAtTime(notes[i], t)
+      osc.frequency.exponentialRampToValueAtTime(notes[i] * 1.03, t + 0.35)
+      g.gain.setValueAtTime(0.22, t)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42)
+      osc.connect(g)
+      g.connect(c.destination)
+      osc.start(t)
+      osc.stop(t + 0.44)
+    }
+  } catch (e) {}
+}
+
 // 9. 放礼花：短促升空呼啸 → 烟花爆开 → 不规则噼啪与空气余响。
 function fireworkPop() {
   var c = getCtx()
@@ -379,8 +403,151 @@ function fireworkPop() {
   } catch (e) {}
 }
 
+// 10. 扔烟雾弹：软弹「噗」一声 + 持续低通嘶嘶弥散云雾声
+function smokePoof() {
+  var c = getCtx()
+  if (!c) return
+  try {
+    var now = c.currentTime
+    var thud = c.createOscillator()
+    var thudG = c.createGain()
+    thud.type = 'sine'
+    thud.frequency.setValueAtTime(180, now)
+    thud.frequency.exponentialRampToValueAtTime(55, now + 0.16)
+    thudG.gain.setValueAtTime(0.45, now)
+    thudG.gain.exponentialRampToValueAtTime(0.001, now + 0.18)
+    thud.connect(thudG)
+    thudG.connect(c.destination)
+    thud.start(now)
+    thud.stop(now + 0.2)
+
+    var dur = 0.78
+    var src = c.createBufferSource()
+    src.buffer = noiseBuffer(c, dur)
+    var lp = c.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(1400, now)
+    lp.frequency.exponentialRampToValueAtTime(280, now + dur)
+    var ng = c.createGain()
+    ng.gain.setValueAtTime(0.02, now)
+    ng.gain.linearRampToValueAtTime(0.38, now + 0.08)
+    ng.gain.exponentialRampToValueAtTime(0.001, now + dur)
+    src.connect(lp)
+    lp.connect(ng)
+    ng.connect(c.destination)
+    src.start(now)
+    src.stop(now + dur + 0.05)
+  } catch (e) {}
+}
+
+// 11. 请喝冰可乐：清脆开瓶「咔哒」+ 碳酸气泡高频「嘶——」+ 上升气泡咕嘟声
+function colaPour() {
+  var c = getCtx()
+  if (!c) return
+  try {
+    var now = c.currentTime
+    var click = c.createOscillator()
+    var clickG = c.createGain()
+    click.type = 'square'
+    click.frequency.setValueAtTime(1600, now)
+    click.frequency.exponentialRampToValueAtTime(420, now + 0.04)
+    clickG.gain.setValueAtTime(0.32, now)
+    clickG.gain.exponentialRampToValueAtTime(0.001, now + 0.05)
+    click.connect(clickG)
+    clickG.connect(c.destination)
+    click.start(now)
+    click.stop(now + 0.06)
+
+    var dur = 1.45
+    var fizzSrc = c.createBufferSource()
+    fizzSrc.buffer = noiseBuffer(c, dur)
+    var hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.setValueAtTime(2800, now + 0.05)
+    hp.frequency.linearRampToValueAtTime(4200, now + dur)
+    var fizzG = c.createGain()
+    fizzG.gain.setValueAtTime(0.01, now + 0.05)
+    fizzG.gain.linearRampToValueAtTime(0.24, now + 0.2)
+    fizzG.gain.exponentialRampToValueAtTime(0.001, now + dur)
+    fizzSrc.connect(hp)
+    hp.connect(fizzG)
+    fizzG.connect(c.destination)
+    fizzSrc.start(now + 0.05)
+    fizzSrc.stop(now + dur + 0.05)
+
+    for (var b = 0; b < 16; b++) {
+      var bt = now + 0.12 + b * 0.075 + Math.random() * 0.03
+      var osc = c.createOscillator()
+      var g = c.createGain()
+      var f0 = 560 + b * 45 + Math.random() * 80
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(f0, bt)
+      osc.frequency.exponentialRampToValueAtTime(f0 * 1.45, bt + 0.055)
+      g.gain.setValueAtTime(0.14, bt)
+      g.gain.exponentialRampToValueAtTime(0.001, bt + 0.065)
+      osc.connect(g)
+      g.connect(c.destination)
+      osc.start(bt)
+      osc.stop(bt + 0.07)
+    }
+  } catch (e) {}
+}
+
+// 12. 泼桶冷水：「哗啦——」大片泼水冲击 + 水花飞溅声
+function waterSplash() {
+  var c = getCtx()
+  if (!c) return
+  try {
+    var now = c.currentTime
+    var thump = c.createOscillator()
+    var thumpG = c.createGain()
+    thump.type = 'triangle'
+    thump.frequency.setValueAtTime(190, now)
+    thump.frequency.exponentialRampToValueAtTime(60, now + 0.22)
+    thumpG.gain.setValueAtTime(0.45, now)
+    thumpG.gain.exponentialRampToValueAtTime(0.001, now + 0.24)
+    thump.connect(thumpG)
+    thumpG.connect(c.destination)
+    thump.start(now)
+    thump.stop(now + 0.25)
+
+    var dur = 0.85
+    var src = c.createBufferSource()
+    src.buffer = noiseBuffer(c, dur)
+    var bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.setValueAtTime(1600, now)
+    bp.frequency.exponentialRampToValueAtTime(480, now + dur)
+    bp.Q.setValueAtTime(0.9, now)
+    var ng = c.createGain()
+    ng.gain.setValueAtTime(0.02, now)
+    ng.gain.linearRampToValueAtTime(0.62, now + 0.07)
+    ng.gain.exponentialRampToValueAtTime(0.001, now + dur)
+    src.connect(bp)
+    bp.connect(ng)
+    ng.connect(c.destination)
+    src.start(now)
+    src.stop(now + dur + 0.05)
+
+    for (var i = 0; i < 8; i++) {
+      var dt = now + 0.14 + i * 0.065 + Math.random() * 0.04
+      var osc = c.createOscillator()
+      var g = c.createGain()
+      var f = 700 + Math.random() * 600
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(f, dt)
+      osc.frequency.exponentialRampToValueAtTime(f * 1.5, dt + 0.05)
+      g.gain.setValueAtTime(0.12, dt)
+      g.gain.exponentialRampToValueAtTime(0.001, dt + 0.06)
+      osc.connect(g)
+      g.connect(c.destination)
+      osc.start(dt)
+      osc.stop(dt + 0.065)
+    }
+  } catch (e) {}
+}
+
 module.exports = {
-  fireworkPop: fireworkPop,
   warmup: warmup,
   setEnabled: setEnabled,
   isEnabled: isEnabled,
@@ -392,5 +559,10 @@ module.exports = {
   tomatoWhoosh: tomatoWhoosh,
   tomatoSplat: tomatoSplat,
   teaPour: teaPour,
-  dingBell: dingBell
+  dingBell: dingBell,
+  luckAbsorb: luckAbsorb,
+  fireworkPop: fireworkPop,
+  smokePoof: smokePoof,
+  colaPour: colaPour,
+  waterSplash: waterSplash
 }

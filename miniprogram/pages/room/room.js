@@ -120,7 +120,16 @@ Page({
       tomato: null,   // 丢番茄（phase: fly/splat；服务端 type 仍为 dimsum）
       sauceTarget: '', // 脸上番茄酱层的目标席位
       tomatoHeavy: false, // 番茄重击头像剧震
-      banner: null,   // 踢击私密暗号气泡 { title, desc, on }
+      wetTarget: '',  // 头像淋湿滴水层的目标席位（泼桶冷水）
+      wetShiver: false, // 被泼冷水后头像冷得打哆嗦
+      luckPull: false, // 被吸欧气时目标头像轻微抽动
+      luckFrom: '',   // 吸口欧气发起人席位
+      luckSuck: false, // 发起人正在用嘴猛吸状态
+      luckInhaleBurst: false, // 吸完欧气后发起人满足膨胀
+      luck: null,     // 吸口欧气（反向星尘流从目标飞向发起人）
+      firework: null, // 放礼花（皇冠 + 彩纸爆散）
+      smoke: null,    // 送红玫瑰（飞行 → 绽放与爱心 → 淡出，沿用 smoke 协议键）
+      banner: null,   // 互动道具统一播报条 { icon, title, desc, on, atTop }
       gives: [],      // 给分动画（数组：不同席位对可并行，同对去重）{ key, amount, from, to, fromX, fromY, toX, toY }
       giveHit: {}     // 给分到账标记（按席位 pos 的 map：{top: true}）驱动头像 Q 弹与波纹
     }
@@ -1476,7 +1485,7 @@ Page({
   },
 
   // 各道具动画总时长（含收尾），用于串行队列解锁
-  propDurations: { slipper: 1800, tea: 2900, kick: 4400, flower: 3900, dimsum: 3400 },
+  propDurations: { slipper: 1800, tea: 2900, kick: 4400, flower: 3900, dimsum: 3400, luck: 2500, firework: 2700, smoke: 2800 },
 
   // 并发处理：道具事件入队串行播放。
   // ① 事件 ID 去重 ② 队列内「同人+同目标+同类」合并（短时重复投掷只播一次）
@@ -1544,17 +1553,21 @@ Page({
     var targetName = Number(toPID) === meID ? '你' : toSeat.player.nickname
     var fromName = Number(fromPID) === meID ? '我' : (fromSeat && fromSeat.player ? fromSeat.player.nickname : '雀友')
 
-    this.getSeatCenter(fromSeat ? fromSeat.pos : 'east', function(start) {
+    var fromPos = fromSeat ? fromSeat.pos : ''
+    this.getSeatCenter(fromPos || 'east', function(start) {
       if (!start) start = { x: 340, y: 157 }
       that.getSeatCenter(toSeat.pos, function(center) {
         if (!center) return
-        var ctx = { start: start, center: center, pos: toSeat.pos, targetName: targetName, fromName: fromName }
+        var ctx = { start: start, center: center, pos: toSeat.pos, fromPos: fromPos, targetName: targetName, fromName: fromName }
         that.setData({ 'fx.target': toSeat.pos })
         if (type === 'slipper') that.fxSlipper(ctx)
         else if (type === 'tea') that.fxTea(ctx)
         else if (type === 'kick') that.fxKick(ctx)
         else if (type === 'flower') that.fxFlower(ctx)
         else if (type === 'dimsum') that.fxTomato(ctx)
+        else if (type === 'luck') that.fxLuck(ctx)
+        else if (type === 'firework') that.fxFirework(ctx)
+        else if (type === 'smoke') that.fxSmoke(ctx)
       })
     })
   },
@@ -1628,7 +1641,7 @@ Page({
   },
 
   initialFx() {
-    return { quake: false, target: '', hit: false, kicked: false, slipper: null, stars: null, kick: null, flower: null, tea: null, tomato: null, sauceTarget: '', tomatoHeavy: false, banner: null, gives: [], giveHit: {} }
+    return { quake: false, target: '', hit: false, kicked: false, slipper: null, stars: null, kick: null, flower: null, tea: null, tomato: null, sauceTarget: '', tomatoHeavy: false, wetTarget: '', wetShiver: false, luckPull: false, luckFrom: '', luckSuck: false, luckInhaleBurst: false, luck: null, firework: null, smoke: null, banner: null, gives: [], giveHit: {} }
   },
 
   vibrate(long) {
@@ -1644,22 +1657,9 @@ Page({
     return Math.max(min, Math.min(max, val))
   },
 
-  // 席位中心坐标（px，相对 .table-stage 左上角，附带舞台宽高用于边界防裁切）
+  // 道具起止点统一使用头像中心，避免昵称和分数造成席位中心偏移。
   getSeatCenter(pos, cb) {
-    var q = wx.createSelectorQuery().in(this)
-    q.select('.table-stage').boundingClientRect()
-    q.select('.side-' + pos).boundingClientRect()
-    q.exec(function(res) {
-      var stage = res && res[0]
-      var seat = res && res[1]
-      if (!stage || !seat) return cb(null)
-      cb({
-        x: seat.left + seat.width / 2 - stage.left,
-        y: seat.top + seat.height / 2 - stage.top,
-        stageW: stage.width,
-        stageH: stage.height
-      })
-    })
+    this.getAvatarCenter(pos, cb)
   },
 
   // 发射起点：我的席位中心；我不在座则取桌面右侧中部（东位方向）
@@ -1690,7 +1690,7 @@ Page({
       fxsound.slipperHit() // 命中啪击脆响（与 CSS 飞行 650ms 同步）
       var labelX = that.clampFx(center.x, 118, stageW - 118)
       var labelShift = Math.round(labelX - center.x)
-      var starsY = that.clampFx(center.y, 50, stageH - 50)
+      var starsY = center.y
       that.setData({
         'fx.slipper': null,
         'fx.hit': true,
@@ -1760,91 +1760,134 @@ Page({
     }, 1800)
   },
 
-  // 3. 花儿谢了 🥀：鲜花送到 → 0.7s 后枯萎凋零 + 愁云雨丝 + 发起人播报条
+  // 3. 泼桶冷水 🪣（复用原 flower 键值）：水桶猛倾 → 蓝白水花四溅 → 头像淋湿滴水 3.2s + 打哆嗦
   fxFlower(ctx) {
     var that = this
-    var center = ctx.center
-    var stageW = center.stageW || 345
-    var stageH = center.stageH || 385
-    // 横向按气泡半宽(约128px)钳制、纵向保留整束高度(约176px)，四角席位均不被裁切
-    var x = this.clampFx(center.x, 128, stageW - 128)
-    var y = this.clampFx(center.y - 96, 10, stageH - 188)
-    this.setData({
-      'fx.flower': { x: x, y: y, on: true, wither: false, bubble: false },
-      'fx.banner': {
-        on: true,
-        atTop: ctx.pos === 'bottom',
-        icon: '🥀',
-        title: '【' + ctx.fromName + '】向【' + ctx.targetName + '】送了朵枯萎玫瑰',
-        desc: '快点出牌，这局等着赢！'
-      }
+    var pos = ctx.pos
+    var fallback = ctx.center
+    this.getAvatarCenter(pos, function(av) {
+      var c = av || fallback
+      if (!c) return
+      var stageW = c.stageW || fallback.stageW || 345
+      var stageH = c.stageH || fallback.stageH || 385
+      var splashX = c.x
+      var splashY = c.y
+      var bucketX = that.clampFx(splashX + 12, 12, stageW - 80)
+      var bucketY = that.clampFx(splashY - 78, 12, stageH - 130)
+      // 桶口 (24,34) 随桶绕中心旋转 -68°，水流起点与最终倾斜姿态一致。
+      var R = 0.5
+      try { R = wx.getSystemInfoSync().windowWidth / 750 } catch (e) {}
+      var size = 150 * R
+      var angle = -68 * Math.PI / 180
+      var lipDX = (24 / 120 - 0.5) * size
+      var lipDY = (34 / 120 - 0.5) * size
+      var streamX = bucketX + size / 2 + lipDX * Math.cos(angle) - lipDY * Math.sin(angle)
+      var streamY = bucketY + size / 2 + lipDX * Math.sin(angle) + lipDY * Math.cos(angle)
+      var waterDX = splashX - streamX
+      var waterDY = splashY - streamY
+      var waterLength = Math.sqrt(waterDX * waterDX + waterDY * waterDY)
+      var waterAngle = Math.atan2(waterDY, waterDX) * 180 / Math.PI
+      var safeBubbleX = that.clampFx(splashX, 118, stageW - 118)
+      var bubbleShift = Math.round(safeBubbleX - splashX)
+      that.setData({
+        'fx.flower': {
+          x: splashX, y: splashY,
+          bucketX: bucketX, bucketY: bucketY,
+          streamStyle: 'left:' + streamX + 'px;top:' + streamY + 'px;width:' + waterLength + 'px;transform:rotate(' + waterAngle + 'deg);',
+          pouring: false,
+          pos: pos,
+          bubbleStyle: bubbleShift ? ('margin-left:' + bubbleShift + 'px;') : '',
+          tilt: false, splash: false, fade: false
+        },
+        'fx.wetTarget': '',
+        'fx.wetShiver': false,
+        'fx.banner': {
+          on: true,
+          atTop: pos === 'bottom',
+          icon: '🪣',
+          title: '【' + ctx.fromName + '】朝【' + ctx.targetName + '】泼了一桶冷水！',
+          desc: '手气太热，赶紧降降温！'
+        }
+      })
+      that.fxTimeout(function() {
+        that.setData({ 'fx.flower.tilt': true })
+      }, 120)
+      that.fxTimeout(function() {
+        fxsound.waterSplash()
+        that.vibrate(true)
+        that.setData({
+          'fx.flower.splash': true,
+          'fx.wetTarget': pos,
+          'fx.wetShiver': true
+        })
+      }, 650)
+      that.fxTimeout(function() { that.setData({ 'fx.flower.pouring': true }) }, 470)
+      that.fxTimeout(function() { that.setData({ 'fx.flower.pouring': false }) }, 1450)
+      that.fxTimeout(function() {
+        that.setData({ 'fx.wetShiver': false })
+      }, 360 + 950)
+      that.fxTimeout(function() {
+        that.setData({ 'fx.flower.fade': true })
+      }, 3150)
+      that.fxTimeout(function() {
+        that.setData({ 'fx.flower': null, 'fx.wetTarget': '', 'fx.banner': null })
+      }, 3650)
     })
-    this.fxTimeout(function() {
-      that.setData({ 'fx.flower.wither': true, 'fx.flower.bubble': true })
-      that.vibrate(false)
-    }, 700)
-    this.fxTimeout(function() {
-      that.setData({ 'fx.flower': null, 'fx.banner': null })
-    }, 3800)
   },
 
-  // 4. 斟杯靓茶 🍵：紫砂壶飞入倾斜 → 茶汤沿壶嘴抛物弧线注入 → 水位涟漪白雾 + 明确显示敬茶人
+  // 4. 请喝冰可乐 🥤（复用原 tea 键值）：冰可乐瓶倾斜倒出汽水 → 玻璃杯冰块白沫与上升碳酸气泡
   fxTea(ctx) {
     var that = this
     var center = ctx.center
     var pos = ctx.pos
     var stageW = center.stageW || 345
     var stageH = center.stageH || 385
-    fxsound.teaPour() // 潺潺流水 + 水泡咕嘟（1.4s，铺满斟茶全程）
+    fxsound.colaPour() // 开瓶咔哒 + 高频碳酸嘶嘶 + 跳跃气泡
     var R = 0.5
     try { R = wx.getSystemInfoSync().windowWidth / 750 } catch (e) {}
-    // 素材壶 210x170rpx、茶杯 88rpx；统一做舞台四边安全钳制，防止右侧茶壶和顶部壶盖被裁切
-    var potW = 210 * R
-    var potH = 170 * R
-    var cupW = 88 * R
-    var cupX = this.clampFx(center.x - cupW / 2, 18, stageW - potW - 44)
-    var rawCupY = pos === 'top' ? Math.max(center.y + 34, 114) : (center.y - 98)
-    var cupY = this.clampFx(rawCupY, 110, stageH - 96)
-    var potX = cupX + 30
-    var potY = cupY - 92
-    // 壶嘴尖绕壶中心旋转 -42° 后的真实落点（CSS rotate 负角 = 逆时针）
+    var potW = 180 * R
+    var potH = 180 * R
+    var cupW = 86 * R
+    var cupX = center.x - cupW / 2
+    var cupY = center.y - 20 * R
+    var potX = cupX + 26
+    var potY = cupY - 94
     var pcx = potX + potW / 2
     var pcy = potY + potH / 2
-    var ux = potX + (10 / 120) * potW
-    var uy = potY + (33 / 100) * potH
-    var a = -42 * Math.PI / 180
+    var ux = potX + (24 / 120) * potW
+    var uy = potY + (22 / 120) * potH
+    var a = -36 * Math.PI / 180
     var ca = Math.cos(a)
     var sa = Math.sin(a)
     var dx0 = ux - pcx
     var dy0 = uy - pcy
     var spoutX = pcx + dx0 * ca - dy0 * sa
     var spoutY = pcy + dx0 * sa + dy0 * ca
-    // 杯口中心；水流素材竖弦 108（壶嘴端 44,6 → 落点 44,114），按弦长缩放并旋转对准杯口
     var rimX = cupX + cupW / 2
-    var rimY = cupY + 3
+    var rimY = cupY + 4
     var cdx = spoutX - rimX
     var cdy = rimY - spoutY
     var dist = Math.sqrt(cdx * cdx + cdy * cdy)
     var rot = Math.atan2(cdx, cdy) * 180 / Math.PI
     var s = dist / 108
     var cupCenterX = cupX + cupW / 2
-    var safeLabelX = this.clampFx(cupCenterX, 64, stageW - 64)
+    var safeLabelX = this.clampFx(cupCenterX, 68, stageW - 68)
     var labelShift = Math.round(safeLabelX - cupCenterX)
     this.setData({
       'fx.tea': {
         potX: potX, potY: potY, cupX: cupX, cupY: cupY,
         streamX: spoutX - 44 * s, streamY: spoutY - 6 * s,
         streamW: 60 * s, streamH: 120 * s, rot: rot,
-        fromLabel: ctx.fromName + ' 敬茶',
+        fromLabel: ctx.fromName + ' 请喝可乐',
         labelStyle: labelShift ? ('transform: translateX(' + labelShift + 'px);') : '',
         tilt: false, pour: false
       },
       'fx.banner': {
         on: true,
         atTop: pos === 'bottom',
-        icon: '🍵',
-        title: '【' + ctx.fromName + '】给【' + ctx.targetName + '】敬了杯好茶',
-        desc: '手下留情，别太狠啦！'
+        icon: '🥤',
+        title: '【' + ctx.fromName + '】请【' + ctx.targetName + '】喝了杯冰可乐！',
+        desc: '喝口冰阔落，手下留情啦！'
       }
     })
     this.fxTimeout(function() {
@@ -1852,7 +1895,7 @@ Page({
     }, 150)
     this.fxTimeout(function() {
       that.setData({ 'fx.tea.pour': true })
-    }, 600)
+    }, 560)
     this.fxTimeout(function() {
       that.setData({ 'fx.tea.pour': false, 'fx.tea.tilt': false })
     }, 2150)
@@ -1885,9 +1928,9 @@ Page({
       // 阶段二：命中——番茄碎裂消失，冲击闪光 + 碎块爆散 + 剧震 + 震屏 + 大爆浆
       that.fxTimeout(function() {
         fxsound.tomatoSplat() // 湿润爆汁破裂声（与 540ms 命中同步）
-        // 爆浆主体适度钳制防半张图出屏，气泡单独按舞台左右边界钳制防切字
-        var splatX = that.clampFx(c.x, 76, stageW - 76)
-        var splatY = that.clampFx(c.y, 76, stageH - 76)
+        // 命中主体保持头像中心；边缘粒子允许裁切，不移动命中点。
+        var splatX = c.x
+        var splatY = c.y
         var safeBubbleX = that.clampFx(splatX, 134, stageW - 134)
         var bubbleShift = Math.round(safeBubbleX - splatX)
         that.setData({
@@ -1926,6 +1969,122 @@ Page({
         that.setData({ 'fx.tomato': null, 'fx.sauceTarget': '', 'fx.banner': null })
       }, 540 + 3300)
     })
+  },
+
+  // 6. 吸口欧气 ✨：发起人嘟嘴猛吸旋涡 + 目标亮金环后仰 → 6 道星尘吸进嘴里 → 发起人满足膨胀爆金光
+  fxLuck(ctx) {
+    var that = this
+    var start = ctx.start
+    var center = ctx.center
+    var fromPos = ctx.fromPos || ''
+    var stageW = center.stageW || 345
+    var stageH = center.stageH || 385
+    var run = function(fromAv) {
+      var dst = fromAv || start
+      var auraX = center.x
+      var auraY = center.y
+      var absorbX = dst.x
+      var absorbY = dst.y
+      var mistDX = absorbX - auraX
+      var mistDY = absorbY - auraY
+      var mistLength = Math.sqrt(mistDX * mistDX + mistDY * mistDY)
+      var mistAngle = Math.atan2(mistDY, mistDX) * 180 / Math.PI
+      fxsound.luckAbsorb()
+      that.vibrate(false)
+      that.setData({
+        'fx.luckPull': true,
+        'fx.luckFrom': fromPos,
+        'fx.luckSuck': !!fromPos,
+        'fx.luckInhaleBurst': false,
+        'fx.luck': {
+          auraX: auraX, auraY: auraY,
+          absorbX: absorbX, absorbY: absorbY,
+          mistStyle: 'left:' + auraX + 'px;top:' + auraY + 'px;width:' + mistLength + 'px;transform:rotate(' + mistAngle + 'deg);',
+          style: '--sx:' + auraX + 'px;--sy:' + auraY + 'px;--dx:' + absorbX + 'px;--dy:' + absorbY + 'px;',
+          absorbed: false,
+          fade: false
+        },
+        'fx.banner': {
+          on: true,
+          atTop: ctx.pos === 'bottom',
+          icon: '✨',
+          title: '【' + ctx.fromName + '】猛吸了一口【' + ctx.targetName + '】的欧气！',
+          desc: '沾沾喜气，下把换我胡！'
+        }
+      })
+      that.fxTimeout(function() {
+        that.setData({
+          'fx.luckPull': false,
+          'fx.luckSuck': false,
+          'fx.luckInhaleBurst': !!fromPos,
+          'fx.luck.absorbed': true
+        })
+        that.vibrate(false)
+      }, 1450)
+      that.fxTimeout(function() {
+        that.setData({ 'fx.luckInhaleBurst': false })
+      }, 2050)
+      that.fxTimeout(function() {
+        that.setData({ 'fx.luck.fade': true })
+      }, 2100)
+      that.fxTimeout(function() {
+        that.setData({ 'fx.luck': null, 'fx.luckFrom': '', 'fx.luckSuck': false, 'fx.luckInhaleBurst': false, 'fx.banner': null })
+      }, 2500)
+    }
+    if (fromPos) {
+      this.getAvatarCenter(fromPos, run)
+    } else {
+      run(null)
+    }
+  },
+
+  // 7. 放礼花 🎉：目标席位上方皇冠落顶 + 彩色纸屑爆散飘落 + 礼炮音效
+  fxFirework(ctx) {
+    var that = this
+    var center = ctx.center
+    var stageW = center.stageW || 345
+    var stageH = center.stageH || 385
+    var x = center.x
+    var y = center.y
+    fxsound.fireworkPop()
+    this.vibrate(false)
+    this.setData({
+      'fx.firework': { x: x, y: y, fade: false },
+      'fx.banner': {
+        on: true,
+        atTop: ctx.pos === 'bottom',
+        icon: '🎉',
+        title: '【' + ctx.fromName + '】给【' + ctx.targetName + '】放了礼花！',
+        desc: '雀神附体，这把太秀啦！'
+      }
+    })
+    this.fxTimeout(function() {
+      that.setData({ 'fx.firework.fade': true })
+    }, 2200)
+    this.fxTimeout(function() {
+      that.setData({ 'fx.firework': null, 'fx.banner': null })
+    }, 2650)
+  },
+
+  // 送红玫瑰：沿用 smoke 协议键，保证已部署服务端与所有客户端仍可同步播放。
+  fxSmoke(ctx) {
+    var that = this
+    var center = ctx.center
+    this.setData({ 'fx.smoke': {
+      phase: 'fly',
+      style: '--sx:' + ctx.start.x + 'px;--sy:' + ctx.start.y + 'px;--dx:' + center.x + 'px;--dy:' + center.y + 'px;'
+    } })
+    this.fxTimeout(function() {
+      fxsound.coinArrival()
+      that.setData({
+        'fx.smoke': { phase: 'bloom', x: center.x, y: center.y, fade: false },
+        'fx.banner': { on: true, icon: '🌹',
+          title: '【' + ctx.fromName + '】送给【' + ctx.targetName + '】一朵红玫瑰！',
+          desc: '谢谢你，和你打牌真开心！' }
+      })
+    }, 650)
+    this.fxTimeout(function() { that.setData({ 'fx.smoke.fade': true }) }, 2200)
+    this.fxTimeout(function() { that.setData({ 'fx.smoke': null, 'fx.banner': null }) }, 2750)
   },
 
   // 7. 给分 🀄：-N 徽章下沉 + 4 枚筹码抛物线飞抵 → 目标头像 Q 弹 + 翡翠波纹 + 浮升 +N
