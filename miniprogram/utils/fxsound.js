@@ -328,7 +328,59 @@ function dingBell() {
   } catch (e) {}
 }
 
+// 9. 放礼花：短促升空呼啸 → 烟花爆开 → 不规则噼啪与空气余响。
+function fireworkPop() {
+  var c = getCtx()
+  if (!c) return
+  try {
+    var now = c.currentTime
+    // 各层统一接到总音量，避免爆裂叠加时过响。
+    var master = c.createGain()
+    master.gain.setValueAtTime(0.65, now)
+    master.connect(c.destination)
+    function burst(t, duration, frequency, volume, type) {
+      var source = c.createBufferSource()
+      source.buffer = noiseBuffer(c, duration)
+      var filter = c.createBiquadFilter()
+      filter.type = type || 'bandpass'
+      filter.frequency.setValueAtTime(frequency, t)
+      filter.Q.setValueAtTime(0.7, t)
+      var gain = c.createGain()
+      gain.gain.setValueAtTime(0.0001, t)
+      gain.gain.linearRampToValueAtTime(volume, t + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+      source.connect(filter)
+      filter.connect(gain)
+      gain.connect(master)
+      source.start(t)
+      source.stop(t + duration + 0.01)
+    }
+    var rise = c.createOscillator()
+    var riseGain = c.createGain()
+    rise.type = 'sine'
+    rise.frequency.setValueAtTime(650, now)
+    rise.frequency.exponentialRampToValueAtTime(1800, now + 0.16)
+    riseGain.gain.setValueAtTime(0.0001, now)
+    riseGain.gain.linearRampToValueAtTime(0.1, now + 0.04)
+    riseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18)
+    rise.connect(riseGain)
+    riseGain.connect(master)
+    rise.start(now)
+    rise.stop(now + 0.19)
+    // 爆开保留低频冲击和宽频炸响，不再使用欢快和弦。
+    burst(now + 0.16, 0.28, 180, 0.75, 'lowpass')
+    burst(now + 0.16, 0.36, 2400, 0.5)
+    burst(now + 0.24, 0.55, 3400, 0.1, 'highpass')
+    var crackles = [0.29, 0.34, 0.43, 0.51, 0.63, 0.74]
+    for (var i = 0; i < crackles.length; i++) {
+      burst(now + crackles[i], 0.035 + (i % 3) * 0.018,
+        1800 + (i % 4) * 700, 0.2 * Math.pow(0.72, i), 'highpass')
+    }
+  } catch (e) {}
+}
+
 module.exports = {
+  fireworkPop: fireworkPop,
   warmup: warmup,
   setEnabled: setEnabled,
   isEnabled: isEnabled,
