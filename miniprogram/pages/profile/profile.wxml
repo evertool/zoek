@@ -140,6 +140,7 @@
               </view>
               <view class="pf-badge-tip" wx:if="{{nextBadge}}"><text>{{nextBadge.desc}}</text></view>
             </view>
+            <view class="pf-badge-refresh-error" wx:if="{{badgeRefreshError}}" bindtap="loadBadges"><text>徽章更新失败，当前为上次结果 · 点此重试</text></view>
             <view class="pf-badge-grid">
               <view class="pf-badge-cell" wx:for="{{badges4}}" wx:key="code" data-code="{{item.code}}" bindtap="openBadgePanel">
                 <view class="pf-badge-ico {{item.locked ? 'pf-badge-ico-dim' : ''}} {{item.isNext ? 'pf-badge-ico-next' : ''}}" style="background: {{item.locked ? '#fafafa' : item.tint}};">
@@ -297,6 +298,7 @@
         <text class="pf-bp-rules-title">规则说明</text>
         <text class="pf-bp-rules-text">徽章由真实对局数据自动计算，规则透明可解释：胜场、连胜、逐局流水时间线、期间峰值积分、终局记分、参与场次。数据不足时不会点亮，亦不会随机生成；同一场牌局可获多个徽章。</text>
       </view>
+      <view class="pf-badge-refresh-error" wx:if="{{badgeRefreshError}}" bindtap="loadBadges"><text>徽章更新失败，当前为上次结果 · 点此重试</text></view>
       <view class="pf-bp-state" wx:if="{{badgeLoading}}">
         <text class="pf-bp-state-text">正在读取徽章战绩…</text>
       </view>

@@ -57,6 +57,8 @@ Page({
     nextBadge: null,
     badgeTotal: 0,
     badgeLoading: false,
+    badgeLoaded: false,
+    badgeRefreshError: false,
     badgeError: false,
     unlockedCount: 0,
     showBadgePanel: false,
@@ -272,8 +274,15 @@ Page({
   loadBadges() {
     // 成就徽章：点亮状态一律取自后端 /user/badges（PRD §3.6.6 v1.3 规则 + 真实对局数据），
     // 前端只做「图标 / 底盘 / 排序」映射，绝不自行判定或伪造点亮状态
-    this.setData({ badgeLoading: true, badgeError: false })
+    const ownerId = Number(app.globalData.userID) || 0
+    if (this._badgeOwnerId !== ownerId) {
+      this._badgeOwnerId = ownerId
+      this.setData({ badgeLoaded: false, badges: [], badges4: [], nextBadge: null, unlockedCount: 0, badgeTotal: 0 })
+    }
+    const requestId = this._badgeRequestId = (this._badgeRequestId || 0) + 1
+    this.setData({ badgeLoading: !this.data.badgeLoaded, badgeError: false, badgeRefreshError: false })
     api.get('/user/badges', {}, { silent: true }).then(res => {
+      if (requestId !== this._badgeRequestId) return
       const raw = (res && res.badges) || []
       const list = raw.map(b => {
         const meta = BADGE_META[b.code] || {}
@@ -324,11 +333,14 @@ Page({
         badgeTotal: (res && res.total) || badges.length,
         unlockedCount: typeof res.unlocked_count === 'number' ? res.unlocked_count : lit.length,
         badgeLoading: false,
+        badgeLoaded: true,
+        badgeRefreshError: false,
         badgeError: false
       })
     }).catch(() => {
-      // 读不到战绩时明确报错，而不是静默展示成「一枚都没点亮」
-      this.setData({ badgeLoading: false, badgeError: true, badges: [], badges4: [], nextBadge: null, unlockedCount: 0, badgeTotal: 0 })
+      if (requestId !== this._badgeRequestId) return
+      // 首次失败显示错误；已有结果时保留卡片，避免刷新闪烁或误报未点亮。
+      this.setData({ badgeLoading: false, badgeError: !this.data.badgeLoaded, badgeRefreshError: this.data.badgeLoaded })
     })
   },
 

@@ -259,3 +259,9 @@
 .pf-diag-error { display: block; margin: 0 32rpx 20rpx; font-size: 23rpx; line-height: 1.6; color: #b91c1c; white-space: pre-wrap; word-break: break-all; }
 .pf-diag-scroll { height: 38vh; margin: 0 32rpx; width: auto; border-radius: 16rpx; background: #f3f4f6; }
 .pf-diag-text { display: block; padding: 20rpx; font-size: 21rpx; line-height: 1.5; color: #374151; white-space: pre-wrap; word-break: break-all; }
+
+/* 点亮状态文字与胶囊背景水平、垂直居中。 */
+.pf-bp-lit-chip, .pf-bp-unlit-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 40rpx; min-width: 92rpx; box-sizing: border-box; flex-shrink: 0; white-space: nowrap; }
+.pf-bp-lit-chip text, .pf-bp-unlit-chip text { display: block; line-height: 1.2; text-align: center; }
+.pf-badge-refresh-error { padding: 16rpx 0 0; font-size: 22rpx; line-height: 1.5; color: #9a6700; text-align: center; }
+.pf-bp-panel > .pf-badge-refresh-error { padding: 8rpx 32rpx 16rpx; }
