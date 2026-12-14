@@ -1,0 +1,7 @@
+.ai-entry { padding: calc(64rpx + env(safe-area-inset-top)) 40rpx 40rpx; }
+.ai-brand { display:block; margin-bottom:32rpx; font-size:26rpx; color:#14603e; }
+.ai-card { padding:32rpx; border-radius:28rpx; background:#fff; }
+.ai-title { display:block; font-size:36rpx; font-weight:700; color:#18392b; }
+.ai-description { display:block; margin:24rpx 0; font-size:28rpx; line-height:1.7; color:#52645b; }
+.ai-mode { margin-bottom:28rpx; padding:20rpx; border-radius:16rpx; background:#eef8f2; color:#14603e; font-size:28rpx; }
+.ai-note { display:block; margin-top:24rpx; font-size:23rpx; color:#63766c; line-height:1.6; }

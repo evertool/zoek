@@ -1,0 +1,87 @@
+'use strict'
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert')
+const root=path.resolve(__dirname,'../miniprogram')
+function load(file,globals) {
+  const sandbox={module:{exports:{}},console,...globals}
+  vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox)
+  return sandbox.module.exports
+}
+const config=require(path.join(root,'ai/config'))
+async function main() {
+  const app=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'))
+  const decl=app.agent.skills[0], pkg=app.subPackages.find(p=>decl.path.startsWith(p.root+'/'))
+  assert(pkg.independent);assert.equal(app.lazyCodeLoading,'requiredComponents')
+  const mcp=JSON.parse(fs.readFileSync(path.join(root,decl.path,'mcp.json'),'utf8'))
+  const registrations=[]
+  load(decl.path+'/index.js',{wx:{modelContext:{createSkill:p=>{assert.equal(p,decl.path);return{registerAPI:(n,h)=>registrations.push(n)}}}},require:()=>Object.fromEntries(mcp.apis.map(a=>[a.name,()=>{}]))})
+  assert.deepEqual(registrations,mcp.apis.map(a=>a.name))
+  for(const api of mcp.apis) {
+    assert(app.pages.includes(api._meta.ui.pagePath.replace(/^\//,'')))
+    assert.equal(api.inputSchema.additionalProperties,false)
+    const schemaSize=JSON.stringify({...api,outputSchema:undefined}).length
+    assert(schemaSize<24000)
+  }
+  assert(JSON.stringify({apis:mcp.apis.map(a=>({...a,outputSchema:undefined}))}).length<=24000)
+  assert(fs.statSync(path.join(root,decl.path,'SKILL.md')).size<=16000)
+  assert(fs.statSync(path.join(root,app.agent.instruction)).size<=10000)
+  for(const [filename,size] of [['evaluation-20.json',20],['evaluation-56.json',56]]) {
+    const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/ai',filename),'utf8')).cases
+    assert.equal(cases.length,size)
+    assert(cases.every(c=>typeof c.intent==='string'&&c.intent.trim()&&(!c.tags||c.tags.every(t=>['unregistered','public_service','private_data','negative','time','location'].includes(t)))))
+    assert.equal(new Set(cases.map(c=>c.intent)).size,size)
+    if(size===56)assert.equal(cases.filter(c=>(c.tags||[]).includes('negative')).length,8)
+  }
+  console.log('PASS AI独立分包、声明/注册一致、页面入口、文档大小与评测文件结构')
+
+  const storage={token:'old',user_id:1}, calls=[]
+  let loginCalls=0, refresh=true
+  const client=load(decl.path+'/client.js',{require:()=>config,wx:{getStorageSync:k=>storage[k],setStorageSync:(k,v)=>storage[k]=v,login:o=>{loginCalls++;o.success({code:'code'})},request:o=>{
+    calls.push(o)
+    if(o.url.endsWith('/auth/login'))return o.success({statusCode:200,data:{token:'new',user_id:1,nickname:'me',avatar_url:'/avatar'}})
+    if(refresh){refresh=false;return o.success({statusCode:401,data:{code:'AUTH_EXPIRED'}})}
+    o.success({statusCode:200,data:{games:[]}})
+  }}})
+  await client.request('GET','/games/active');assert.equal(loginCalls,1);assert.equal(storage.token,'new')
+  assert.equal(calls.filter(c=>c.url.endsWith('/games/active')).length,2)
+  assert(calls.every(c=>c.url.startsWith('https://')))
+  console.log('PASS 共享登录凭证，401最多刷新一次，正式HTTPS地址')
+
+  let responder, requests=[]
+  const apiClient={request:async(method,p,data)=>{requests.push({method,path:p,data});return responder(method,p,data)}}
+  const apis=load(decl.path+'/apis.js',{require:n=>n==='./client'?apiClient:config,wx:{getStorageSync:k=>storage[k]}})
+  responder=()=>{throw Error('不应请求网络')}
+  assert.equal((await apis.getGuide()).isError,false)
+  for (const [name,args] of [['createGame',{mode:false}],['createGame',{mode:'free',rakeTarget:10}],['prepareScore',{amount:-5}],['prepareScore',{amount:1.5}],['listHistory',{limit:11}],['getCurrentGame',{token:'private'}],['createGame',[]]]) {
+    assert.equal((await apis[name](args)).isError,true)
+  }
+  assert.equal(requests.length,0)
+  responder=()=>({games:[]})
+  const empty=await apis.getCurrentGame();assert.equal(empty.isError,false);assert.deepEqual(empty.structuredContent.games,[])
+  const history=await apis.listHistory();assert.equal(history.isError,false);assert(requests.at(-1).path.endsWith('result='))
+  responder=(m,p)=>p==='/games/active'?{games:[{game_id:42,status:'active',name:'牌桌'}]}:{}
+  requests=[];const existing=await apis.createGame();assert.equal(existing.structuredContent.created,false);assert(!requests.some(r=>r.method==='POST'))
+  responder=(m,p)=>p==='/games/active'?{games:[]}:p==='/user/profile'?{nickname:'me',avatar_url:'/a',need_profile:false}:{game_id:43}
+  requests=[];const created=await apis.createGame({mode:'free'});assert.equal(created.structuredContent.created,true);assert.equal(requests.filter(r=>r.method==='POST').length,1);assert.equal(requests.at(-1).data.rake_target,0)
+  responder=(m,p)=>p==='/games/active'?{games:[]}:{need_profile:true}
+  requests=[];const incomplete=await apis.createGame();assert.equal(incomplete.structuredContent.created,false);assert(!requests.some(r=>r.method==='POST'))
+  const players=[{player_id:1,user_id:1,nickname:'me',status:'active',seat:1},{player_id:2,user_id:2,nickname:'同名',status:'active',seat:2},{player_id:3,user_id:3,nickname:'同名',status:'active',seat:3}]
+  responder=(m,p)=>p==='/games/active'?{games:[{game_id:42,status:'active'}]}:{players}
+  requests=[];const ambiguous=await apis.prepareScore({playerName:'同名',amount:10});assert.equal(ambiguous.structuredContent.prepared,false)
+  const prepared=await apis.prepareScore({playerId:2,amount:10});assert.equal(prepared.structuredContent.prepared,true);assert(prepared.handoff().query.includes('amount=10'));assert(!requests.some(r=>r.method==='POST'))
+  assert(!JSON.stringify(prepared).includes('old'));assert(!JSON.stringify(prepared).includes('Authorization'))
+  responder=()=>{throw {code:'FORBIDDEN'}}
+  assert.equal((await apis.getCurrentGame()).isError,true)
+  console.log('PASS 参数边界、空战绩、已有房间不重建、开桌、资料引导、同名澄清、给分仅准备与权限错误')
+
+  let entry
+  load('pages/ai-entry/ai-entry.js',{getApp:()=>({globalData:{}}),Page:p=>entry=p,require:()=>require(path.join(root,'config/brand')),wx:{reLaunch:o=>requests.push(o)}})
+  entry.data={...entry.data};entry.setData=d=>Object.assign(entry.data,d)
+  entry.onLoad({action:'score',game_id:'42',player_id:'2',amount:'10'});entry.continueAction();assert(requests.at(-1).url.includes('ai_amount=10'))
+  entry.applyAiQuery('action=score&game_id=42&player_id=2&amount=-10');assert.equal(entry.data.action,'guide')
+  let room
+  load('pages/room/room.js',{getApp:()=>({globalData:{}}),Page:p=>room=p,require:n=>n.includes('score-tags')?{SCORE_TAGS:[],PRESETS:[]}:{}})
+  room.data={players:players.map(p=>({...p,isSelf:p.user_id===1})),dissolved:false};room._pendingAiScore={playerId:2,amount:10};room.myPlayerID=()=>1;room.setData=d=>Object.assign(room.data,d);let modal
+  room.openScoringModal=e=>modal=e.currentTarget.dataset;room.maybePrepareAiScore();assert.equal(modal.playerId,2);assert.equal(room.data.currentScore,10);assert.equal(room.data.presetArmed,0)
+  console.log('PASS 页面接力参数校验与原生给分页预填，未自动提交积分')
+}
+main().catch(err=>{console.error(err);process.exitCode=1})

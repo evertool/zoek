@@ -22,6 +22,18 @@ for (const [file, update] of Object.entries(targets)) {
     else fs.writeFileSync(full, expected)
   }
 }
+// AI 独立分包无法 require 主包，生成一份公开配置并校验一致性。
+if (fs.existsSync(path.join(root, 'ai'))) {
+  const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8')
+  const matched = appSource.match(/const PROD_BASE_URL = ['"]([^'"]+)['"]/)
+  if (!matched || !matched[1].startsWith('https://')) throw Error('无法读取正式后端地址')
+  const filename = path.join(root, 'ai/config.js')
+  const expected = '// 自动生成：运行 node scripts/sync-mp-brand.js\nmodule.exports = ' + JSON.stringify({name:brand.name,baseURL:matched[1]},null,2) + '\n'
+  if (!fs.existsSync(filename) || fs.readFileSync(filename, 'utf8') !== expected) {
+    if (check) failures.push('ai/config.js 未同步品牌与正式后端地址')
+    else fs.writeFileSync(filename,expected)
+  }
+}
 const ignored = new Set(['node_modules', 'miniprogram_npm', '.git'])
 const oldNames = ['双发计分', '打牌计分-双發', '打牌计分-双发', '得闲开台', '雀有伴', '雀友伴']
 function scan(dir) {
@@ -31,7 +43,7 @@ function scan(dir) {
     if (item.isDirectory()) {scan(full);continue}
     if (!item.isFile() || !/\.(js|json|wxml|wxss)$/.test(item.name)) continue
     const relative = path.relative(root, full).split(path.sep).join('/')
-    if (relative === 'config/brand.js') continue
+    if (relative === 'config/brand.js' || relative === 'ai/config.js') continue
     const source = fs.readFileSync(full, 'utf8')
     if (oldNames.some(name => name !== brand.name && source.includes(name))) failures.push(relative + ' 残留旧产品名称')
     if (!Object.prototype.hasOwnProperty.call(targets, relative) && source.includes(brand.name)) failures.push(relative + ' 硬编码名称，应引用 brand.name 或页面 brandName')

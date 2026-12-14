@@ -162,6 +162,8 @@ Page({
     })
     // 座位邀请：分享链接带的 seat = 发起邀请的空位；入台后自动坐过去（被占则保持默认分配）
     this._pendingSeat = Number(options.seat) || 0
+    const aiPlayerId = Number(options.ai_player_id), aiAmount = Number(options.ai_amount)
+    if (Number.isSafeInteger(aiPlayerId) && aiPlayerId > 0 && Number.isInteger(aiAmount) && aiAmount > 0 && aiAmount <= 1000000) this._pendingAiScore = {playerId:aiPlayerId,amount:aiAmount}
     if (!this.data.gameID) {
       wx.showToast({ title: '无效牌局', icon: 'none' })
       return
@@ -545,7 +547,21 @@ Page({
       this._prevStatus = res.status
       // 座位邀请：入台后自动坐到发起邀请的空位（一次性）
       this.maybeTakeInvitedSeat()
+      this.maybePrepareAiScore()
     })
+  },
+
+  maybePrepareAiScore() {
+    const pending=this._pendingAiScore
+    if (!pending) return
+    this._pendingAiScore=null
+    const target=(this.data.players || []).find(p=>Number(p.player_id)===pending.playerId && p.status==='active' && !p.isSelf)
+    if (!target || !this.myPlayerID() || this.data.dissolved) {
+      this.showToast('牌友或房间状态已变化，请重新选择给分对象')
+      return
+    }
+    this.openScoringModal({currentTarget:{dataset:{seat:target.seat,name:target.nickname,playerId:target.player_id}}})
+    this.setData({currentScore:pending.amount,scoreText:String(pending.amount),scoreFocus:false,presetArmed:0})
   },
 
   // 座位邀请落座：带 seat 参数进入且当前坐的不是那个位 → 目标位仍空就换过去；被占则保持默认分配

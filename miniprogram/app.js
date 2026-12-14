@@ -64,6 +64,17 @@ App({
   },
 
   onLaunch() {
+    // 接力发生在页面加载前或后均可；只向专用接力页投递 query。
+    if (wx.onAgentHandoff) wx.onAgentHandoff(event => {
+      if (!event || String(event.path || '').replace(/^\//, '') !== 'pages/ai-entry/ai-entry') return
+      this.globalData.aiHandoff = {query:String(event.query || '').slice(0,2000)}
+      const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+      const current = pages[pages.length - 1]
+      if (current && current.route === 'pages/ai-entry/ai-entry' && current.applyAiQuery && (!current.getPageId || !event.pageId || current.getPageId() === event.pageId)) {
+        current.applyAiQuery(this.globalData.aiHandoff.query)
+        this.globalData.aiHandoff = null
+      }
+    })
     const token = wx.getStorageSync('token')
     if (token) {
       this.globalData.token = token

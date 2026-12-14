@@ -1,0 +1,11 @@
+<view class="ai-entry">
+  <text class="ai-brand">{{brandName}} · 微信AI服务</text>
+  <view class="ai-card">
+    <text class="ai-title">{{title}}</text>
+    <text class="ai-description">{{description}}</text>
+    <view wx:if="{{action === 'create'}}" class="ai-mode">已选择：{{mode === 'free' ? '自由记分' : '拍钟锁局'}}</view>
+    <view wx:if="{{action === 'score'}}" class="ai-mode">待确认：{{amount}} 分</view>
+    <button class="btn-primary" bindtap="continueAction">{{action === 'score' ? '进入给分页核对' : action === 'history' ? '查看战绩' : action === 'room' ? '进入房间' : '进入牌局首页'}}</button>
+  </view>
+  <text class="ai-note">涉及积分的操作请核对牌友和分数，确认后才会生效。</text>
+</view>

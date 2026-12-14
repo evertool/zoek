@@ -37,7 +37,14 @@ Page({
     navPadding: 0
   },
 
-  onLoad() {
+  onLoad(options) {
+    options = options || {}
+    if ([0,7,30].includes(Number(options.ai_days))) {
+      const days=Number(options.ai_days)
+      const label=this.data.dayTabs.find(tab=>tab.days===days)
+      this.setData({days,overviewLabel:label?label.label+'概览':'全部概览'})
+    }
+    if (['all','win','lose'].includes(options.ai_result)) this.setData({result:options.ai_result==='all'?'':options.ai_result})
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     this.setData({ navPadding: util.navPadding() })
   },

@@ -1,0 +1,34 @@
+const brand = require('../../config/brand')
+const app = getApp()
+function parse(query) {
+  const out={}
+  String(query || '').split('&').forEach(pair=>{const index=pair.indexOf('=');if(index<0)return;try {out[decodeURIComponent(pair.slice(0,index))]=decodeURIComponent(pair.slice(index+1))}catch(e){}})
+  return out
+}
+Page({
+  data:{brandName:brand.name,action:'guide',title:'使用说明',description:'开桌后分享邀请或房码，牌友入桌后在座位下点击给分，积分由本人确认。',mode:'round',rakeTarget:0,rakePerRound:2,gameId:0,playerId:0,amount:0,days:0,result:'all'},
+  onLoad(options) {
+    const handoff=app.globalData.aiHandoff
+    app.globalData.aiHandoff=null
+    this.applyAiQuery({...parse(handoff && handoff.query),...options})
+  },
+  applyAiQuery(options) {
+    if (typeof options === 'string') options=parse(options)
+    options=options || {}
+    const action=['home','guide','create','room','score','history'].includes(options.action)?options.action:'guide'
+    const gameId=Number(options.game_id)||0,playerId=Number(options.player_id)||0,amount=Number(options.amount)||0
+    const titles={home:'打开牌局首页',guide:'三步开始记分',create:'进入开桌页面',room:'打开当前牌桌',score:'确认给分准备',history:'查看历史战绩'}
+    const descriptions={home:'查看当前牌桌，或选择模式开一张新桌。',guide:'选择模式开桌，分享邀请或房码，牌友入桌后在座位下点击给分。',create:'进入首页后核对模式并点击开桌；当前页面不会自动创建房间。',room:'进入房间后可分享邀请、查看成员与积分。',score:'已准备 '+amount+' 分，进入房间核对接收人后，由你点击确认给分。当前尚未修改积分。',history:'进入战绩页查看自己的对局记录和筛选结果。'}
+    const invalid=['room','score'].includes(action)&&(!Number.isSafeInteger(gameId)||gameId<1) || action==='score'&&(!Number.isSafeInteger(playerId)||playerId<1||!Number.isInteger(amount)||amount<1||amount>1000000)
+    this.setData({action:invalid?'guide':action,title:invalid?'参数不完整':titles[action],description:invalid?'请从牌局首页进入房间并选择牌友，当前没有执行操作。':descriptions[action],mode:options.mode==='free'?'free':'round',rakeTarget:Number.isInteger(Number(options.rake_target))&&Number(options.rake_target)>=0&&Number(options.rake_target)<=100000?Number(options.rake_target):0,rakePerRound:Number.isInteger(Number(options.rake_per_round))&&Number(options.rake_per_round)>0&&Number(options.rake_per_round)<=10000?Number(options.rake_per_round):2,gameId,playerId,amount,days:[0,7,30].includes(Number(options.days))?Number(options.days):0,result:['all','win','lose'].includes(options.result)?options.result:'all'})
+  },
+  continueAction() {
+    const d=this.data
+    let url='/pages/index/index'
+    if(d.action==='create')url+='?ai_mode='+d.mode+'&ai_rake_target='+d.rakeTarget+'&ai_rake_per_round='+d.rakePerRound
+    if(d.action==='room')url='/pages/room/room?game_id='+d.gameId
+    if(d.action==='score')url='/pages/room/room?game_id='+d.gameId+'&ai_player_id='+d.playerId+'&ai_amount='+d.amount
+    if(d.action==='history')url='/pages/history/history?ai_days='+d.days+'&ai_result='+d.result
+    wx.reLaunch({url,fail:()=>wx.showToast({title:'页面未打开，请重试',icon:'none'})})
+  }
+})

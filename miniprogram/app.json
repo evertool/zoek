@@ -10,7 +10,8 @@
     "pages/rank/rank",
     "pages/profile/profile",
     "pages/join/join",
-    "pages/leaderboard/leaderboard"
+    "pages/leaderboard/leaderboard",
+    "pages/ai-entry/ai-entry"
   ],
   "plugins": {
     "WechatSI": {
@@ -60,5 +61,24 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": [
+    {
+      "root": "ai",
+      "independent": true,
+      "pages": [
+        "pages/status/status"
+      ]
+    }
+  ],
+  "agent": {
+    "instruction": "ai/instruction.md",
+    "skills": [
+      {
+        "name": "tableAssistant",
+        "description": "好友麻将计分：开桌、当前牌桌、准备给分、历史战绩与使用说明",
+        "path": "ai/skills/table-assistant"
+      }
+    ]
+  }
 }

@@ -36,11 +36,17 @@ Page({
     rakeEstRounds: 0
   },
 
-  onLoad() {
+  onLoad(options) {
+    options = options || {}
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     let seen = false
     try { seen = !!wx.getStorageSync(HOME_GUIDE_KEY) } catch (e) {}
-    this.setData({ navPadding: util.navPadding(), showFirstGuide: !seen && !app.globalData.pendingRoute })
+    if (['round','free'].includes(options.ai_mode)) {
+      this.setData({selectedMode:options.ai_mode})
+      const target=Number(options.ai_rake_target), perRound=Number(options.ai_rake_per_round)
+      if (options.ai_mode==='round' && Number.isInteger(target) && target>=0 && target<=100000 && Number.isInteger(perRound) && perRound>0 && perRound<=10000) this.recalcRakePreview(String(target),String(perRound))
+    }
+    this.setData({ navPadding: util.navPadding(), showFirstGuide: !seen && !app.globalData.pendingRoute && !options.ai_mode })
   },
 
   dismissFirstGuide() {

@@ -1,0 +1,750 @@
+{
+  "apis": [
+    {
+      "name": "getCurrentGame",
+      "description": "查询并打开当前微信身份进行中的牌桌",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/ai-entry/ai-entry"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "pageTitle"
+          },
+          "pageTitle": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gameId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "playerCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "myScore": {
+                  "type": "integer"
+                },
+                "endedAt": {
+                  "type": "string"
+                },
+                "pagePath": {
+                  "type": "string",
+                  "format": "page-link",
+                  "x-link-text-field": "pageTitle"
+                },
+                "pageTitle": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "game": {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "playerCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "gameId": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "prepared": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "playerId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seat": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "playerId": {
+            "type": "integer"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createGame",
+      "description": "仅在用户明确要求时创建计分牌桌；已有牌桌时返回原房间，资料未完善时引导进入小程序完成",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/ai-entry/ai-entry"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "round",
+              "free"
+            ],
+            "description": "round拍钟锁局，free自由记分"
+          },
+          "rakeTarget": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "茶水费总积分，0表示不启用"
+          },
+          "rakePerRound": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "每局茶水费积分"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "pageTitle"
+          },
+          "pageTitle": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gameId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "playerCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "myScore": {
+                  "type": "integer"
+                },
+                "endedAt": {
+                  "type": "string"
+                },
+                "pagePath": {
+                  "type": "string",
+                  "format": "page-link",
+                  "x-link-text-field": "pageTitle"
+                },
+                "pageTitle": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "game": {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "playerCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "gameId": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "prepared": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "playerId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seat": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "playerId": {
+            "type": "integer"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "prepareScore",
+      "description": "给当前牌桌的一位牌友准备正整数积分，必须进入小程序由用户确认，不自动改分",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/ai-entry/ai-entry"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "当前牌桌的牌友playerId；同名时用ID区分"
+          },
+          "playerName": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "牌友完整昵称，不允许猜测"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "pageTitle"
+          },
+          "pageTitle": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gameId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "playerCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "myScore": {
+                  "type": "integer"
+                },
+                "endedAt": {
+                  "type": "string"
+                },
+                "pagePath": {
+                  "type": "string",
+                  "format": "page-link",
+                  "x-link-text-field": "pageTitle"
+                },
+                "pageTitle": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "game": {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "playerCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "gameId": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "prepared": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "playerId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seat": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "playerId": {
+            "type": "integer"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listHistory",
+      "description": "查询自己的历史战绩，可按近7/30天和赢输筛选，单次最多10场",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/ai-entry/ai-entry"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "enum": [
+              0,
+              7,
+              30
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "all",
+              "win",
+              "lose"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "pageTitle"
+          },
+          "pageTitle": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gameId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "playerCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "myScore": {
+                  "type": "integer"
+                },
+                "endedAt": {
+                  "type": "string"
+                },
+                "pagePath": {
+                  "type": "string",
+                  "format": "page-link",
+                  "x-link-text-field": "pageTitle"
+                },
+                "pageTitle": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "game": {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "playerCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "gameId": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "prepared": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "playerId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seat": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "playerId": {
+            "type": "integer"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getGuide",
+      "description": "无需登录即可了解开桌、邀请、给分、战绩和功能边界",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/ai-entry/ai-entry"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "pageTitle"
+          },
+          "pageTitle": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gameId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "playerCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "myScore": {
+                  "type": "integer"
+                },
+                "endedAt": {
+                  "type": "string"
+                },
+                "pagePath": {
+                  "type": "string",
+                  "format": "page-link",
+                  "x-link-text-field": "pageTitle"
+                },
+                "pageTitle": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "game": {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "playerCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "gameId": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "prepared": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "playerId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seat": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "playerId": {
+            "type": "integer"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
