@@ -189,3 +189,22 @@
 /* 邀请雀友分享按钮（重置 button 默认样式并保留背景色） */
 .game-action-share { margin: 0; background: #d6ede0; color: var(--primary); line-height: inherit; }
 .game-action-share::after { border: none; }
+
+/* 首次使用说明放在正文里，不增加遮挡页面的模态层。 */
+.home-guide { padding: 28rpx; border-radius: 28rpx; background: #f0f8f3; border: 2rpx solid #d3e8dc; }
+.home-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.home-guide-title { font-size: 32rpx; font-weight: 700; color: #145c3a; }
+.home-guide-dismiss { padding: 12rpx 16rpx; font-size: 24rpx; color: #63766c; flex-shrink: 0; }
+.home-guide-desc { display: block; margin-top: 8rpx; font-size: 25rpx; line-height: 1.6; color: #52645b; }
+.home-guide-steps { display: flex; flex-direction: column; gap: 20rpx; margin: 28rpx 0; }
+.home-guide-step { display: flex; align-items: flex-start; gap: 16rpx; }
+.home-guide-num { width: 40rpx; height: 40rpx; line-height: 40rpx; text-align: center; flex-shrink: 0; border-radius: 50%; background: #d7eddf; color: #145c3a; font-size: 24rpx; font-weight: 700; }
+.home-guide-label { display: block; font-size: 27rpx; font-weight: 600; color: #213b2c; }
+.home-guide-detail { display: block; margin-top: 4rpx; font-size: 23rpx; line-height: 1.5; color: #63766c; }
+.home-guide-actions { display: flex; gap: 16rpx; }
+.home-guide-primary, .home-guide-secondary { flex: 1; margin: 0; padding: 18rpx 8rpx; border-radius: 18rpx; font-size: 26rpx; line-height: 1.4; }
+.home-guide-primary { background: #14603e; color: #fff; }
+.home-guide-secondary { background: #fff; color: #14603e; }
+.home-guide-primary::after, .home-guide-secondary::after { border: none; }
+.home-guide-help { margin-top: 24rpx; padding: 20rpx; border-radius: 18rpx; background: #fff; font-size: 24rpx; line-height: 1.6; color: #52645b; }
+.home-guide-understood { margin-top: 12rpx; padding: 8rpx 0; color: #14603e; font-weight: 600; }

@@ -10,6 +10,27 @@
   <block>
     <!-- 主内容区 -->
     <view class="main-content" style="padding-top: {{navPadding}}px;">
+      <!-- 首次使用引导：可收起，不遮挡原有开桌和邀请流程 -->
+      <view class="home-guide" wx:if="{{showFirstGuide}}">
+        <view class="home-guide-head">
+          <text class="home-guide-title">欢迎使用{{brandName}}</text>
+          <view class="home-guide-dismiss" bindtap="dismissFirstGuide"><text>收起</text></view>
+        </view>
+        <text class="home-guide-desc">好友麻将计分，大家一起记，分数实时同步。</text>
+        <view class="home-guide-steps">
+          <view class="home-guide-step"><text class="home-guide-num">1</text><view><text class="home-guide-label">开一张桌</text><text class="home-guide-detail">选择自由记分或拍钟锁局</text></view></view>
+          <view class="home-guide-step"><text class="home-guide-num">2</text><view><text class="home-guide-label">邀请好友</text><text class="home-guide-detail">分享邀请卡片，或让好友扫房码</text></view></view>
+          <view class="home-guide-step"><text class="home-guide-num">3</text><view><text class="home-guide-label">一起记分</text><text class="home-guide-detail">点牌友座位下的“给分”，随时查看战绩</text></view></view>
+        </view>
+        <view class="home-guide-actions">
+          <button class="home-guide-primary" bindtap="guideCreate">我来开桌</button>
+          <button class="home-guide-secondary" bindtap="guideInvite">朋友邀请我</button>
+        </view>
+        <view class="home-guide-help" wx:if="{{showInviteHelp}}">
+          <text>请打开朋友发来的邀请卡片，或用微信扫一扫扫描房码，即可加入对方牌桌。</text>
+          <view class="home-guide-understood" bindtap="dismissFirstGuide"><text>知道了</text></view>
+        </view>
+      </view>
       <!-- 开台入口卡 -->
       <view class="create-card anim-fade-up delay-2" bindtap="goCreate">
         <view class="create-card-top">

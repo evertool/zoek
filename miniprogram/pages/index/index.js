@@ -5,6 +5,8 @@ const api = require('../../utils/api')
 const util = require('../../utils/util')
 
 const WINDS = ['東', '南', '西', '北']
+const HOME_GUIDE_KEY = 'zoek_home_guide_seen_v1'
+
 const WIND_CLASSES = ['east', 'south', 'west', 'north']
 
 // 最近战绩的名次徽章（1~4 名：金/银/铜/铁）
@@ -17,6 +19,9 @@ const RANK_BADGE_ICONS = {
 
 Page({
   data: {
+    brandName: brand.name,
+    showFirstGuide: false,
+    showInviteHelp: false,
     games: [],
     recent: [],
     loading: true,
@@ -33,7 +38,23 @@ Page({
 
   onLoad() {
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
-    this.setData({ navPadding: util.navPadding() })
+    let seen = false
+    try { seen = !!wx.getStorageSync(HOME_GUIDE_KEY) } catch (e) {}
+    this.setData({ navPadding: util.navPadding(), showFirstGuide: !seen && !app.globalData.pendingRoute })
+  },
+
+  dismissFirstGuide() {
+    try { wx.setStorageSync(HOME_GUIDE_KEY, true) } catch (e) {}
+    this.setData({ showFirstGuide: false, showInviteHelp: false })
+  },
+
+  guideCreate() {
+    this.dismissFirstGuide()
+    this.goCreate()
+  },
+
+  guideInvite() {
+    this.setData({ showInviteHelp: true })
   },
 
   onShow() {
