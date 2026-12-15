@@ -162,7 +162,10 @@ Page({
     navPadding: 0
   },
 
-  onLoad() {
+  applyAgentHandoff() { this.onShow() },
+
+  onLoad(options) {
+    if(app.consumeAiHandoff)app.consumeAiHandoff('pages/profile/profile',this,options)
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     this.setData({ navPadding: util.navPadding() })
   },

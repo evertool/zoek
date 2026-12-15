@@ -5,7 +5,8 @@
     <text class="ai-description">{{description}}</text>
     <view wx:if="{{action === 'create'}}" class="ai-mode">已选择：{{mode === 'free' ? '自由记分' : '拍钟锁局'}}</view>
     <view wx:if="{{action === 'score'}}" class="ai-mode">待确认：{{amount}} 分</view>
-    <button class="btn-primary" bindtap="continueAction">{{action === 'score' ? '进入给分页核对' : action === 'history' ? '查看战绩' : action === 'room' ? '进入房间' : '进入牌局首页'}}</button>
+    <view class="ai-steps" wx:if="{{steps.length}}"><view class="ai-step" wx:for="{{steps}}" wx:key="*this"><text class="ai-step-number">{{index + 1}}</text><text>{{item}}</text></view></view>
+    <button loading="{{opening}}" disabled="{{opening}}" class="btn-primary" bindtap="continueAction">{{action === 'guide' ? cta : action === 'score' ? '进入给分页核对' : action === 'history' ? '查看战绩' : action === 'room' ? '进入房间' : '进入牌局首页'}}</button>
   </view>
   <text class="ai-note">涉及积分的操作请核对牌友和分数，确认后才会生效。</text>
 </view>

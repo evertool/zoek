@@ -19,3 +19,7 @@
 2026-12-15：用户工具格式预检未通过。按官方可下载模板修正两份文件的 `public_service` 为 `product_service` 并补齐 `entities: []`；强化标签组合校验。等待平台预检详情及重新上传结果，不把本地通过记为平台验收。
 
 2026-12-15：按实际报告统一 public_data，移除评测JSON重复品牌前缀，给已支持的7/30天请求补time。完整自测改用56条；八类时间覆盖仍待解决，平台验收未完成。
+
+2026-12-15：实际HTML评分报告综合59/服务交付70/场景覆盖48/交互100/性能100/SKILL62。修正直接原生接力、主题说明、玩家和实际配置；增加joinGame/getGameDetails/getProfile，更新候选用例。接口新增POST /games/join、GET /games/:id/history、GET /user/stats。不改变后端与给分确认。八个接口本地模拟回归通过，需新上传版本重新生成轨迹；Nightly编译、真机、平台时间语义和覆盖仍待验收，任务未关闭。
+
+本次核验证据：node scripts/check-mp-client.js 全部通过；随后新增页面实例接力校验，node scripts/check-mp-ai.js 全部通过；所有变更JS执行node --check、变更JSON解析、git diff --check均通过。检查采用模拟响应，未对线上写入。

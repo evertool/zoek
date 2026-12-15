@@ -64,15 +64,14 @@ App({
   },
 
   onLaunch() {
-    // 接力发生在页面加载前或后均可；只向专用接力页投递 query。
     if (wx.onAgentHandoff) wx.onAgentHandoff(event => {
-      if (!event || String(event.path || '').replace(/^\//, '') !== 'pages/ai-entry/ai-entry') return
-      this.globalData.aiHandoff = {query:String(event.query || '').slice(0,2000)}
-      const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
-      const current = pages[pages.length - 1]
-      if (current && current.route === 'pages/ai-entry/ai-entry' && current.applyAiQuery && (!current.getPageId || !event.pageId || current.getPageId() === event.pageId)) {
-        current.applyAiQuery(this.globalData.aiHandoff.query)
-        this.globalData.aiHandoff = null
+      const path=String(event && event.path || '').replace(/^\//,'')
+      if(!['pages/ai-entry/ai-entry','pages/index/index','pages/room/room','pages/history/history','pages/game-detail/game-detail','pages/profile/profile','pages/join/join'].includes(path))return
+      this.globalData.aiHandoff={path,query:String(event.query || '').slice(0,2000),pageId:event.pageId}
+      const pages=typeof getCurrentPages==='function'?getCurrentPages():[]
+      const current=pages[pages.length-1]
+      if(current && current.route===path && current.applyAgentHandoff && (!current.getPageId || event.pageId===undefined || current.getPageId()===event.pageId)) {
+        current.applyAgentHandoff(this.consumeAiHandoff(path,current,{}))
       }
     })
     const token = wx.getStorageSync('token')
@@ -104,6 +103,15 @@ App({
       // 失败不阻塞启动，首页仍可浏览，进入房间时会再次兜底
       this._readyPromise = this.login(true).catch(() => {})
     }
+  },
+
+  consumeAiHandoff(path,page,options) {
+    const handoff=this.globalData.aiHandoff
+    if(!handoff || handoff.path!==path || (page.getPageId && handoff.pageId!==undefined && page.getPageId()!==handoff.pageId))return options || {}
+    this.globalData.aiHandoff=null
+    const parsed={}
+    String(handoff.query || '').split('&').forEach(pair=>{const i=pair.indexOf('=');if(i<0)return;try {parsed[decodeURIComponent(pair.slice(0,i))]=decodeURIComponent(pair.slice(i+1))}catch(e){}})
+    return {...parsed,...options}
   },
 
   /** 等待 onLaunch 中的异步 profile 校验完成 */

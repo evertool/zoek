@@ -21,7 +21,12 @@ Page({
     game: null
   },
 
+  applyAgentHandoff(options) {
+    if(options.invite_token)wx.reLaunch({url:'/pages/join/join?invite_token='+encodeURIComponent(options.invite_token)})
+  },
+
   onLoad(options) {
+    if(app.consumeAiHandoff)options=app.consumeAiHandoff('pages/join/join',this,options)
     // 座位邀请：分享链接带的 seat = 发起邀请的空位，join 成功后透传给房间页自动落座
     this.setData({ seat: Number(options.seat) || 0 })
 

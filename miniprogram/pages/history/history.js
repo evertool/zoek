@@ -38,15 +38,27 @@ Page({
   },
 
   onLoad(options) {
-    options = options || {}
+    options = app.consumeAiHandoff?app.consumeAiHandoff('pages/history/history',this,options):options || {}
     if ([0,7,30].includes(Number(options.ai_days))) {
       const days=Number(options.ai_days)
       const label=this.data.dayTabs.find(tab=>tab.days===days)
       this.setData({days,overviewLabel:label?label.label+'概览':'全部概览'})
     }
     if (['all','win','lose'].includes(options.ai_result)) this.setData({result:options.ai_result==='all'?'':options.ai_result})
+    const limit=Number(options.ai_limit)
+    if(Number.isInteger(limit)&&limit>0&&limit<=10)this.setData({pageSize:limit})
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     this.setData({ navPadding: util.navPadding() })
+  },
+
+  applyAgentHandoff(options) {
+    const values={}
+    const days=Number(options.ai_days),limit=Number(options.ai_limit)
+    if([0,7,30].includes(days)){const tab=this.data.dayTabs.find(t=>t.days===days);values.days=days;values.overviewLabel=tab?tab.label+'概览':'全部概览'}
+    if(['all','win','lose'].includes(options.ai_result))values.result=options.ai_result==='all'?'':options.ai_result
+    if(Number.isInteger(limit)&&limit>0&&limit<=10)values.pageSize=limit
+    this.setData(values)
+    if(app.globalData.token)this.reload()
   },
 
   onShow() {

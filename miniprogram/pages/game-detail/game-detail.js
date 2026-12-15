@@ -30,9 +30,9 @@ Page({
   },
 
   onLoad(options) {
+    if(app.consumeAiHandoff) options=app.consumeAiHandoff('pages/game-detail/game-detail',this,options)
     var cap = util.capsuleBox()
     this.setData({ navPadding: util.navPadding(), capsuleTop: cap.top, capsuleHeight: cap.height })
-    if (!guard.ensure(true)) return
     this.setData({ gameID: Number(options.game_id) || 0 })
     if (!this.data.gameID) {
       wx.showToast({ title: '无效牌局', icon: 'none' })
@@ -40,7 +40,14 @@ Page({
     }
     // 先把给分标签配置就绪（24h 缓存 / 后端拉取 / 失败用内置默认）再渲染流水，
     // 新加标签的文案才不会落后一拍
-    scoreTags.ensureConfig().then(() => this.loadDetail())
+    app.ready().then(()=>{if(guard.ensure(true))return scoreTags.ensureConfig().then(() => this.loadDetail())})
+  },
+
+  applyAgentHandoff(options) {
+    const id=Number(options.game_id)
+    if(!Number.isSafeInteger(id) || id<1)return
+    this.setData({gameID:id})
+    app.ready().then(()=>{if(guard.ensure(true))return scoreTags.ensureConfig().then(()=>this.loadDetail())})
   },
 
   loadDetail() {

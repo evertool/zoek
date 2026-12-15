@@ -24,6 +24,13 @@ for (const [file, update] of Object.entries(targets)) {
 }
 // AI 独立分包无法 require 主包，生成一份公开配置并校验一致性。
 if (fs.existsSync(path.join(root, 'ai'))) {
+  const guidePath = path.join(root, 'ai/guide.js')
+  const guide = require(path.join(root, 'config/ai-guide'))
+  const guideExpected = '// 自动生成：运行 node scripts/sync-mp-brand.js\nmodule.exports = ' + JSON.stringify(guide,null,2) + '\n'
+  if (!fs.existsSync(guidePath) || fs.readFileSync(guidePath,'utf8') !== guideExpected) {
+    if (check) failures.push('ai/guide.js 未同步使用说明')
+    else fs.writeFileSync(guidePath,guideExpected)
+  }
   const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8')
   const matched = appSource.match(/const PROD_BASE_URL = ['"]([^'"]+)['"]/)
   if (!matched || !matched[1].startsWith('https://')) throw Error('无法读取正式后端地址')

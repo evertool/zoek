@@ -5,3 +5,7 @@
 .ai-description { display:block; margin:24rpx 0; font-size:28rpx; line-height:1.7; color:#52645b; }
 .ai-mode { margin-bottom:28rpx; padding:20rpx; border-radius:16rpx; background:#eef8f2; color:#14603e; font-size:28rpx; }
 .ai-note { display:block; margin-top:24rpx; font-size:23rpx; color:#63766c; line-height:1.6; }
+
+.ai-steps { margin:24rpx 0; }
+.ai-step { display:flex; align-items:flex-start; gap:16rpx; margin:20rpx 0; color:#374c40; font-size:25rpx; line-height:1.6; }
+.ai-step-number { flex-shrink:0; width:36rpx; height:36rpx; text-align:center; border-radius:50%; background:#e0f2e7; color:#14603e; }

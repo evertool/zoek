@@ -137,6 +137,7 @@ Page({
   },
 
   onLoad(options) {
+    if(app.consumeAiHandoff)options=app.consumeAiHandoff('pages/room/room',this,options)
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     var cap = util.capsuleBox()
     this.setData({ navPadding: util.navPadding(), capsuleTop: cap.top, capsuleHeight: cap.height })
@@ -549,6 +550,19 @@ Page({
       this.maybeTakeInvitedSeat()
       this.maybePrepareAiScore()
     })
+  },
+
+  applyAgentHandoff(options) {
+    const gameId=Number(options.game_id),playerId=Number(options.ai_player_id),amount=Number(options.ai_amount)
+    if(Number.isSafeInteger(gameId)&&gameId>0&&gameId!==this.data.gameID) {
+      let url='/pages/room/room?game_id='+gameId
+      if(Number.isSafeInteger(playerId)&&playerId>0&&Number.isInteger(amount)&&amount>0&&amount<=1000000)url+='&ai_player_id='+playerId+'&ai_amount='+amount
+      wx.reLaunch({url});return
+    }
+    if(Number.isSafeInteger(playerId)&&playerId>0&&Number.isInteger(amount)&&amount>0&&amount<=1000000) {
+      this._pendingAiScore={playerId,amount}
+      if(this._roomReady)this.loadGame()
+    }
   },
 
   maybePrepareAiScore() {

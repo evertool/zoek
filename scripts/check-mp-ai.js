@@ -64,7 +64,7 @@ async function main() {
 
   let responder, requests=[]
   const apiClient={request:async(method,p,data)=>{requests.push({method,path:p,data});return responder(method,p,data)}}
-  const apis=load(decl.path+'/apis.js',{require:n=>n==='./client'?apiClient:config,wx:{getStorageSync:k=>storage[k]}})
+  const apis=load(decl.path+'/apis.js',{require:n=>n==='./client'?apiClient:n==='../../guide'?require(path.join(root,'config/ai-guide')):config,wx:{getStorageSync:k=>storage[k]}})
   responder=()=>{throw Error('不应请求网络')}
   assert.equal((await apis.getGuide()).isError,false)
   for (const [name,args] of [['createGame',{mode:false}],['createGame',{mode:'free',rakeTarget:10}],['prepareScore',{amount:-5}],['prepareScore',{amount:1.5}],['listHistory',{limit:11}],['getCurrentGame',{token:'private'}],['createGame',[]]]) {
@@ -83,14 +83,37 @@ async function main() {
   const players=[{player_id:1,user_id:1,nickname:'me',status:'active',seat:1},{player_id:2,user_id:2,nickname:'同名',status:'active',seat:2},{player_id:3,user_id:3,nickname:'同名',status:'active',seat:3}]
   responder=(m,p)=>p==='/games/active'?{games:[{game_id:42,status:'active'}]}:{players}
   requests=[];const ambiguous=await apis.prepareScore({playerName:'同名',amount:10});assert.equal(ambiguous.structuredContent.prepared,false)
-  const prepared=await apis.prepareScore({playerId:2,amount:10});assert.equal(prepared.structuredContent.prepared,true);assert(prepared.handoff().query.includes('amount=10'));assert(!requests.some(r=>r.method==='POST'))
+  const prepared=await apis.prepareScore({playerId:2,amount:10});assert.equal(prepared.structuredContent.prepared,true);assert(prepared.handoff().query.includes('ai_amount=10'));assert(!requests.some(r=>r.method==='POST'))
   assert(!JSON.stringify(prepared).includes('old'));assert(!JSON.stringify(prepared).includes('Authorization'))
   responder=()=>{throw {code:'FORBIDDEN'}}
   assert.equal((await apis.getCurrentGame()).isError,true)
+  requests=[]
+  responder=(m,p)=>p==='/user/profile'?{nickname:'me',avatar_url:'/a'}:p==='/games/join'?{game_id:42}:p==='/user/stats'?{games:3,total_score:12,win_rate:50,avg_score:4}:{game_id:42,name:'真实房间',players}
+  const joined=await apis.joinGame({gameId:42});assert.equal(joined.structuredContent.joined,true);assert.equal(joined.handoff().path,'/pages/room/room')
+  assert.equal(requests.find(r=>r.method==='POST').data.game_id,42)
+  const detail=await apis.getGameDetails({gameId:42});assert.equal(detail.handoff().path,'/pages/game-detail/game-detail');assert.equal(detail.structuredContent.players[0].isSelf,true)
+  const profile=await apis.getProfile();assert.equal(profile.structuredContent.stats.games,3);assert.equal(profile.handoff().path,'/pages/profile/profile');assert(!JSON.stringify(profile).includes('avatar_url'))
+  responder=()=>{throw Error('不应请求网络')}
+  for(const [query,topic] of [['有语音播报吗','voice'],['茶水费在哪里设置','fees'],['自动识别麻将番种吗','manual']]) {
+    const guide=await apis.getGuide({}, {query});assert.equal(guide.structuredContent.topic,topic);assert(guide.handoff().query.includes('topic='+topic))
+  }
+  assert.equal((await apis.joinGame({gameId:0})).isError,true)
+  assert.equal((await apis.getGameDetails({gameId:-1})).isError,true)
+  responder=(m,p)=>p==='/user/profile'?{nickname:'me',avatar_url:'/a'}:{}
+  requests=[];assert.equal((await apis.joinGame({gameId:42})).isError,true);assert(!requests.some(r=>r.path.includes('NaN')))
+  console.log('PASS 入桌、真实玩家与详情、个人统计、语音/茶水费/手动记分说明及无效房号边界')
   console.log('PASS 参数边界、空战绩、已有房间不重建、开桌、资料引导、同名澄清、给分仅准备与权限错误')
 
+  let mainApp
+  load('app.js',{App:p=>mainApp=p,require:()=>({}),wx:{getAccountInfoSync:()=>({miniProgram:{envVersion:'develop'}}),getStorageSync:()=>''}})
+  mainApp.globalData.aiHandoff={path:'pages/history/history',query:'ai_days=7',pageId:2}
+  const other=mainApp.consumeAiHandoff('pages/room/room',{},{});assert.equal(other.ai_days,undefined);assert(mainApp.globalData.aiHandoff)
+  const wrong=mainApp.consumeAiHandoff('pages/history/history',{getPageId:()=>1},{});assert.equal(wrong.ai_days,undefined);assert(mainApp.globalData.aiHandoff)
+  const right=mainApp.consumeAiHandoff('pages/history/history',{getPageId:()=>2},{});assert.equal(right.ai_days,'7');assert.equal(mainApp.globalData.aiHandoff,null)
+  console.log('PASS 接力仅由匹配路径和页面实例消费')
+
   let entry
-  load('pages/ai-entry/ai-entry.js',{getApp:()=>({globalData:{}}),Page:p=>entry=p,require:()=>require(path.join(root,'config/brand')),wx:{reLaunch:o=>requests.push(o)}})
+  load('pages/ai-entry/ai-entry.js',{getApp:()=>({globalData:{}}),Page:p=>entry=p,require:n=>n.includes('ai-guide')?require(path.join(root,'config/ai-guide')):n.includes('brand')?require(path.join(root,'config/brand')):{},wx:{reLaunch:o=>requests.push(o)}})
   entry.data={...entry.data};entry.setData=d=>Object.assign(entry.data,d)
   entry.onLoad({action:'score',game_id:'42',player_id:'2',amount:'10'});entry.continueAction();assert(requests.at(-1).url.includes('ai_amount=10'))
   entry.applyAiQuery('action=score&game_id=42&player_id=2&amount=-10');assert.equal(entry.data.action,'guide')

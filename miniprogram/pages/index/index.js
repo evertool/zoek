@@ -37,7 +37,7 @@ Page({
   },
 
   onLoad(options) {
-    options = options || {}
+    options = app.consumeAiHandoff?app.consumeAiHandoff('pages/index/index',this,options):options || {}
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     let seen = false
     try { seen = !!wx.getStorageSync(HOME_GUIDE_KEY) } catch (e) {}
@@ -47,6 +47,13 @@ Page({
       if (options.ai_mode==='round' && Number.isInteger(target) && target>=0 && target<=100000 && Number.isInteger(perRound) && perRound>0 && perRound<=10000) this.recalcRakePreview(String(target),String(perRound))
     }
     this.setData({ navPadding: util.navPadding(), showFirstGuide: !seen && !app.globalData.pendingRoute && !options.ai_mode })
+  },
+
+  applyAgentHandoff(options) {
+    if(!['round','free'].includes(options.ai_mode))return
+    this.setData({selectedMode:options.ai_mode,showFirstGuide:false})
+    const target=Number(options.ai_rake_target),perRound=Number(options.ai_rake_per_round)
+    if(options.ai_mode==='round' && Number.isInteger(target) && target>=0 && target<=100000 && Number.isInteger(perRound) && perRound>0 && perRound<=10000)this.recalcRakePreview(String(target),String(perRound))
   },
 
   dismissFirstGuide() {
