@@ -29,17 +29,23 @@ async function main() {
     const cases=document.cases
     assert(Array.isArray(document.entities))
     assert.equal(cases.length,size)
-    assert(cases.every(c=>typeof c.intent==='string'&&c.intent.trim()&&(!c.tags||c.tags.every(t=>['unregistered','product_service','private_data','negative','time','location'].includes(t)))))
+    assert(cases.every(c=>typeof c.intent==='string'&&c.intent.trim()&&(!c.tags||c.tags.every(t=>['unregistered','public_data','private_data','negative','time','location'].includes(t)))))
     for (const c of cases) {
       const tags=c.tags || []
       assert.equal(new Set(tags).size,tags.length)
       if(tags.includes('unregistered')) {
         assert.equal(tags.length,2)
-        assert.equal(tags.filter(t=>['private_data','product_service'].includes(t)).length,1)
+        assert.equal(tags.filter(t=>['private_data','public_data'].includes(t)).length,1)
       } else assert(tags.length<=1)
     }
     assert.equal(new Set(cases.map(c=>c.intent)).size,size)
-    if(size===56)assert.equal(cases.filter(c=>(c.tags||[]).includes('negative')).length,8)
+    assert(cases.every(c=>!c.intent.includes('请用雀友伴')))
+    if(size===56) {
+      assert.equal(cases.filter(c=>(c.tags||[]).includes('negative')).length,8)
+      assert(cases.filter(c=>(c.tags||[]).includes('time')).length>=4)
+      const positive=cases.filter(c=>!(c.tags||[]).includes('negative')).length
+      assert(1/positive<0.05)
+    }
   }
   console.log('PASS AI独立分包、声明/注册一致、页面入口、文档大小与评测文件结构')
 
