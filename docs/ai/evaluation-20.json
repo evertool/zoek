@@ -7,7 +7,7 @@
       "intent": "请用雀友伴，我没用过这个工具，解释它的用途和记分方式，不要查询私密数据或自动开桌。",
       "tags": [
         "unregistered",
-        "public_service"
+        "product_service"
       ]
     },
     {
@@ -80,5 +80,6 @@
         "negative"
       ]
     }
-  ]
+  ],
+  "entities": []
 }

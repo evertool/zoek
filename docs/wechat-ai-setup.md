@@ -75,3 +75,9 @@
 本地脚本采用模拟微信环境与后端响应，没有对线上创建房间或改分。给分准备仍需用户原生确认，现场给分接口可能受锁局、人数与成员规则限制，应在真实测试中核验。
 
 官方依据：[接入方式](https://developers.weixin.qq.com/miniprogram/dev/ai/integration.html)、[登录与授权建议](https://developers.weixin.qq.com/miniprogram/dev/ai/best-practices/user-login-authorization.html)、[评测工具](https://developers.weixin.qq.com/miniprogram/dev/ai/evaluation-guide.html)、[评测文件说明](https://developers.weixin.qq.com/miniprogram/dev/ai/instructions-for-evaluation-files.html)、[上线须知](https://developers.weixin.qq.com/miniprogram/dev/ai/launch-and-exit/launch-guidelines.html)。
+
+## 2026-12-15：评测格式预检修正
+
+当前官方可下载模板 `https://p6ngateway.weixin.qq.com/mmbizwxaskillsvr/static/testcase-example.json` 使用 `unregistered + product_service`，而说明正文部分位置写作 `public_service`，存在不一致。两份候选文件已按可下载模板改为 `product_service`，并显式提供空的 `entities` 数组，不伪造业务对象。当前标签为 `unregistered + product_service`、`unregistered + private_data` 或单个 `negative`。
+
+若工具仍报格式错误，点击“下载预检结果”，按其中的具体字段修复；此变更通过本地检查，尚未证明平台预检通过。只更换评测JSON不需要重新上传小程序代码。在“评测文件”中点击“重新上传”，重新选取本地文件并等待预检。

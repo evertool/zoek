@@ -25,9 +25,19 @@ async function main() {
   assert(fs.statSync(path.join(root,decl.path,'SKILL.md')).size<=16000)
   assert(fs.statSync(path.join(root,app.agent.instruction)).size<=10000)
   for(const [filename,size] of [['evaluation-20.json',20],['evaluation-56.json',56]]) {
-    const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/ai',filename),'utf8')).cases
+    const document=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/ai',filename),'utf8'))
+    const cases=document.cases
+    assert(Array.isArray(document.entities))
     assert.equal(cases.length,size)
-    assert(cases.every(c=>typeof c.intent==='string'&&c.intent.trim()&&(!c.tags||c.tags.every(t=>['unregistered','public_service','private_data','negative','time','location'].includes(t)))))
+    assert(cases.every(c=>typeof c.intent==='string'&&c.intent.trim()&&(!c.tags||c.tags.every(t=>['unregistered','product_service','private_data','negative','time','location'].includes(t)))))
+    for (const c of cases) {
+      const tags=c.tags || []
+      assert.equal(new Set(tags).size,tags.length)
+      if(tags.includes('unregistered')) {
+        assert.equal(tags.length,2)
+        assert.equal(tags.filter(t=>['private_data','product_service'].includes(t)).length,1)
+      } else assert(tags.length<=1)
+    }
     assert.equal(new Set(cases.map(c=>c.intent)).size,size)
     if(size===56)assert.equal(cases.filter(c=>(c.tags||[]).includes('negative')).length,8)
   }
