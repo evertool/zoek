@@ -18,6 +18,7 @@ function result(text, data, action, query) {
   if(action==='detail')path='/pages/game-detail/game-detail'
   if(action==='profile')path='/pages/profile/profile'
   if(action==='guide')params.set('action','guide')
+  if(action==='replace')params.set('action','replace')
   if(action==='create') {
     params.set('ai_mode',params.get('mode') || 'round')
     if(params.has('rake_target'))params.set('ai_rake_target',params.get('rake_target'))
@@ -69,9 +70,16 @@ const createGame = checked(async args => {
   const mode=args.mode === undefined ? 'round' : args.mode
   const rakeTarget=args.rakeTarget === undefined ? 0 : args.rakeTarget
   const rakePerRound=args.rakePerRound === undefined ? 2 : args.rakePerRound
-  if (!['round','free'].includes(mode) || !integer(rakeTarget,0,100000) || !integer(rakePerRound,1,10000) || (mode==='free' && rakeTarget>0)) throw {code:'INVALID_INPUT'}
+  if (!['round','free'].includes(mode) || !integer(rakeTarget,0,100000) || !integer(rakePerRound,1,10000) || (mode==='free' && rakeTarget>0) || (args.replaceExisting!==undefined && typeof args.replaceExisting!=='boolean')) throw {code:'INVALID_INPUT'}
   const games=await active()
-  if (games.length) {const detail=await client.request('GET','/games/'+gameSummary(games[0]).gameId);const g=gameSummary({...games[0],...detail});return result('你已有进行中的牌桌，没有重复创建，也未修改原桌模式或茶水费；点击直接返回原房间。',{game:g,players:playerSummaries(detail.players || games[0].players),created:false},'room','game_id='+g.gameId+'&ai_existing=1')}
+  if (games.length) {
+    const detail=await client.request('GET','/games/'+gameSummary(games[0]).gameId)
+    const g=gameSummary({...games[0],...detail})
+    const conflict=args.replaceExisting===true || g.mode!==mode || g.rakeTarget!==rakeTarget || (rakeTarget>0 && g.rakePerRound!==rakePerRound)
+    const actualMode=g.mode==='round'?'拍钟锁局':g.mode==='free'?'自由记分':'未返回模式'
+    const actualFees=g.rakeTarget===undefined?'茶水费配置未返回':g.rakeTarget===0?'茶水费未启用':'茶水费总积分'+g.rakeTarget+'、每局'+(g.rakePerRound===undefined?'未返回':g.rakePerRound)+'分'
+    return result('你已有牌桌「'+g.name+'」（房号'+g.gameId+'），实际为'+actualMode+'，'+actualFees+'。没有创建新桌，也未修改原桌。'+(conflict?(args.replaceExisting===true?'你要求结束旧桌再开桌。':'原桌配置与本次要求不同或尚未核实。')+'打开卡片核对原桌，房主本人确认结束后，返回首页按本次配置开桌。':'点击返回原桌继续记分。'),{game:g,players:playerSummaries(detail.players || games[0].players),created:false},conflict?'replace':'room','game_id='+g.gameId+'&mode='+mode+'&rake_target='+rakeTarget+'&rake_per_round='+rakePerRound+'&ai_existing=1')
+  }
   // 资料完善仍由原生小程序中可关闭的弹窗完成，不向模型暴露凭证。
   const profile=await client.request('GET','/user/profile')
   if (profile.need_profile || !profile.nickname || !profile.avatar_url) return result('开桌前请进入小程序完善头像昵称，再点击开桌；目前尚未创建房间。',{created:false,mode},'create','mode='+mode+'&rake_target='+rakeTarget+'&rake_per_round='+rakePerRound)
@@ -80,17 +88,17 @@ const createGame = checked(async args => {
   return result('牌桌已创建，点击进入房间后分享邀请或房码给好友。',{gameId:Number(res.game_id),created:true,mode},'room','game_id='+Number(res.game_id))
 })
 const prepareScore = checked(async args => {
-  if (!integer(args.amount,1,1000000) || (args.playerId !== undefined && !integer(args.playerId,1,Number.MAX_SAFE_INTEGER)) || (args.playerName !== undefined && (typeof args.playerName !== 'string' || !args.playerName.trim() || args.playerName.length>40))) throw {code:'INVALID_INPUT'}
+  if (!integer(args.amount,1,1000000) || (args.seat !== undefined && !integer(args.seat,1,4)) || (args.playerId !== undefined && !integer(args.playerId,1,Number.MAX_SAFE_INTEGER)) || (args.playerName !== undefined && (typeof args.playerName !== 'string' || !args.playerName.trim() || args.playerName.length>40))) throw {code:'INVALID_INPUT'}
   const games=await active()
   if (!games.length) return result('你目前没有进行中的牌桌，尚未记分。请先开桌或通过朋友邀请入桌。',{prepared:false},'home')
   const gid=gameSummary(games[0]).gameId
   const game=await client.request('GET','/games/'+gid)
   const uid=Number(wx.getStorageSync('user_id'))
-  const players=(game.players || []).filter(p=>(!p.status || p.status==='active') && Number(p.user_id)!==uid)
+  const players=(game.players || []).filter(p=>(!p.status || p.status==='active') && !p.is_me && Number(p.user_id)!==uid)
   const choices=players.map(p=>({playerId:Number(p.player_id),name:p.nickname || '',seat:Number(p.seat)}))
   if(!players.length) return result('这张桌目前没有其他在座牌友，尚未准备或修改积分。请进入房间分享邀请，等牌友入桌后再给分。',{prepared:false,players:[],gameId:gid},'room','game_id='+gid)
-  let selected=players.filter(p=>(args.playerId === undefined || Number(p.player_id)===args.playerId) && (args.playerName === undefined || p.nickname===args.playerName))
-  if ((args.playerId === undefined && args.playerName === undefined) || selected.length!==1) return result('请从当前牌友中明确一位接收人；同名时请说明座位。目前未修改积分。',{prepared:false,players:choices},'room','game_id='+gid)
+  let selected=players.filter(p=>(args.seat === undefined || Number(p.seat)===args.seat) && (args.playerId === undefined || Number(p.player_id)===args.playerId) && (args.playerName === undefined || p.nickname===args.playerName))
+  if ((args.playerId === undefined && args.playerName === undefined && args.seat === undefined) || selected.length!==1) return result(args.seat!==undefined?'该座位无人、已离座、是本人，或与指定牌友不一致；请从在座牌友中重选。目前未修改积分。':'请从当前牌友中明确一位接收人；同名时请说明座位。目前未修改积分。',{prepared:false,players:choices},'room','game_id='+gid)
   const target=selected[0]
   return result('已准备给'+(target.nickname || '牌友')+'记'+args.amount+'分；请点击卡片，在小程序给分页确认。当前尚未修改积分。',{prepared:true,amount:args.amount,playerId:Number(target.player_id),playerName:target.nickname || '',gameId:gid},'score','game_id='+gid+'&player_id='+Number(target.player_id)+'&amount='+args.amount)
 })
@@ -122,6 +130,8 @@ const getProfile = checked(async () => {
 function guideTopic(args,context) {
   if(args.topic!==undefined) {if(!Object.prototype.hasOwnProperty.call(guides,args.topic))throw {code:'INVALID_INPUT'};return args.topic}
   const text=typeof context.query==='string'?context.query:''
+  if(/资料|头像|昵称/.test(text)&&/完善|未|没|设置|修改/.test(text))return 'profile'
+  if(/座位|位置/.test(text)&&/被占|占用|占了|有人/.test(text))return 'seat'
   const matches=[/开桌|开局|建房/.test(text),/邀请|入桌|入座|房码/.test(text),/给分|记分|转分/.test(text),/战绩|历史/.test(text)]
   if(/语音|播报|音色/.test(text))return 'voice'
   if(/茶水费/.test(text)&&/哪里|在哪|设置/.test(text)&&!(/区别|怎么选/.test(text)))return 'fees'
@@ -139,7 +149,7 @@ const getGuide = checked(async (args,context) => {
   return result(config.name+'：'+guide.title+'。'+guide.description+' '+guide.steps.join(' '),{topic,steps:guide.steps},'guide','topic='+topic)
 })
 const handlers={getCurrentGame,createGame,prepareScore,listHistory,getGuide,joinGame,getGameDetails,getProfile}
-const allowed={getCurrentGame:['gameId'],createGame:['mode','rakeTarget','rakePerRound'],prepareScore:['playerId','playerName','amount'],listHistory:['days','limit','result'],getGuide:['topic'],joinGame:['gameId'],getGameDetails:['gameId'],getProfile:[]}
+const allowed={getCurrentGame:['gameId'],createGame:['mode','rakeTarget','rakePerRound','replaceExisting'],prepareScore:['playerId','playerName','seat','amount'],listHistory:['days','limit','result'],getGuide:['topic'],joinGame:['gameId'],getGameDetails:['gameId'],getProfile:[]}
 module.exports=Object.fromEntries(Object.keys(handlers).map(name=>[name,async (args,context)=>{
   args=args===undefined?{}:args
   if(!args || typeof args!=='object' || Array.isArray(args) || Object.keys(args).some(key=>!allowed[name].includes(key))) return failure({code:'INVALID_INPUT'})

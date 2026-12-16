@@ -99,6 +99,27 @@ async function main() {
   }
   assert.equal((await apis.joinGame({gameId:0})).isError,true)
   assert.equal((await apis.getGameDetails({gameId:-1})).isError,true)
+  for(const [query,topic] of [['邀请的座位被占了怎么办','seat'],['资料还没完善怎么办','profile']]) {
+    const guide=await apis.getGuide({}, {query});assert.equal(guide.structuredContent.topic,topic);assert(guide.handoff().query.includes('topic='+topic))
+    assert.equal((await apis.getGuide({topic})).structuredContent.topic,topic)
+  }
+  responder=(m,p)=>p==='/games/active'?{games:[{game_id:42,status:'active'}]}:{game_id:42,name:'旧桌',status:'active',mode:'free',rake_target:0,rake_per_round:0,players}
+  requests=[]
+  const conflict=await apis.createGame({mode:'round',rakeTarget:40,rakePerRound:2})
+  assert.equal(conflict.structuredContent.created,false);assert.equal(conflict.structuredContent.game.mode,'free')
+  assert.equal(conflict.handoff().path,'/pages/ai-entry/ai-entry');assert(conflict.handoff().query.includes('action=replace'));assert(conflict.handoff().query.includes('rake_target=40'))
+  assert(conflict.content[0].text.includes('实际为自由记分'));assert(!requests.some(r=>r.method==='POST'))
+  const kept=await apis.createGame({mode:'free'});assert.equal(kept.handoff().path,'/pages/room/room')
+  const replaced=await apis.createGame({mode:'free',replaceExisting:true});assert(replaced.handoff().query.includes('action=replace'));assert(!requests.some(r=>r.method==='POST'))
+  const bySeat=await apis.prepareScore({seat:2,amount:15});assert.equal(bySeat.structuredContent.prepared,true);assert.equal(bySeat.structuredContent.playerId,2);assert(bySeat.handoff().query.includes('ai_amount=15'))
+  for(const args of [{seat:1,amount:15},{seat:4,amount:15},{seat:2,playerId:3,amount:15}])assert.equal((await apis.prepareScore(args)).structuredContent.prepared,false)
+  assert.equal((await apis.prepareScore({seat:5,amount:15})).isError,true)
+  assert.equal((await apis.createGame({replaceExisting:'true'})).isError,true)
+  responder=(m,p)=>p==='/games/active'?{games:[{game_id:42,status:'active'}]}:{players:players.map(p=>p.seat===2?{...p,status:'left'}:p)}
+  assert.equal((await apis.prepareScore({seat:2,amount:15})).structuredContent.prepared,false)
+  responder=(m,p)=>p==='/games/active'?{games:[{game_id:42,status:'active'}]}:{}
+  const unknown=await apis.createGame();assert(unknown.content[0].text.includes('未返回模式'));assert(unknown.handoff().query.includes('action=replace'))
+  console.log('PASS 审计回归：专用主题、真实旧桌配置、换桌接力、明确座位直接准备、本人/空位/离座/目标冲突保护')
   responder=(m,p)=>p==='/user/profile'?{nickname:'me',avatar_url:'/a'}:{}
   requests=[];assert.equal((await apis.joinGame({gameId:42})).isError,true);assert(!requests.some(r=>r.path.includes('NaN')))
   console.log('PASS 入桌、真实玩家与详情、个人统计、语音/茶水费/手动记分说明及无效房号边界')
@@ -117,6 +138,46 @@ async function main() {
   entry.data={...entry.data};entry.setData=d=>Object.assign(entry.data,d)
   entry.onLoad({action:'score',game_id:'42',player_id:'2',amount:'10'});entry.continueAction();assert(requests.at(-1).url.includes('ai_amount=10'))
   entry.applyAiQuery('action=score&game_id=42&player_id=2&amount=-10');assert.equal(entry.data.action,'guide')
+  entry.applyAiQuery({action:'guide',topic:'profile'});entry.continueAction();assert.equal(requests.at(-1).url,'/pages/profile/profile?ai_edit_profile=1')
+
+  // 按实际点击顺序验证换桌页：加载和取消不写入，仅本人确认后结束，再核查当前桌。
+  let replacementPage, confirmation, oldStatus='active', currentGames=[], failEnd=false
+  const pageRequests=[], routes=[], pageApp={globalData:{userID:1},ready:async()=>{},ensureLogin:async()=>{}}
+  const pageApi={get:async p=>{
+    pageRequests.push({method:'GET',path:p})
+    return p==='/games/active'?{games:currentGames}:{game_id:42,name:'旧桌',status:oldStatus,mode:'free',rake_target:0,rake_per_round:0,creator_id:1}
+  },post:async p=>{pageRequests.push({method:'POST',path:p});if(failEnd)throw {message:'结束失败'};oldStatus='ended';return{}},genRequestID:()=> 'audit-test'}
+  load('pages/ai-entry/ai-entry.js',{getApp:()=>pageApp,Page:p=>replacementPage=p,require:n=>n.includes('ai-guide')?require(path.join(root,'config/ai-guide')):n.includes('brand')?require(path.join(root,'config/brand')):pageApi,wx:{showModal:o=>{confirmation=o},reLaunch:o=>routes.push(o),showToast:()=>{}}})
+  replacementPage.data={...replacementPage.data};replacementPage.setData=d=>Object.assign(replacementPage.data,d)
+  const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve()}
+  replacementPage.applyAiQuery('action=replace&game_id=42&mode=round&rake_target=40&rake_per_round=2');await settle()
+  assert(replacementPage.data.existingText.includes('自由记分'));assert(replacementPage.data.canEnd);assert(!pageRequests.some(r=>r.method==='POST'))
+  await replacementPage.continueAction();assert(confirmation.content.includes('房号42'));confirmation.success({confirm:false});await settle();assert(!pageRequests.some(r=>r.method==='POST'));assert.equal(routes.length,0)
+  await replacementPage.continueAction();confirmation.success({confirm:true});await settle()
+  assert.equal(pageRequests.filter(r=>r.method==='POST').length,1);assert.equal(pageRequests.find(r=>r.method==='POST').path,'/games/42/end')
+  assert.equal(pageRequests.at(-1).path,'/games/active');assert.equal(routes.at(-1).url,'/pages/index/index?ai_mode=round&ai_rake_target=40&ai_rake_per_round=2')
+  // 用户手动结束后只查询并开首页，不再次结束、不自动创建。
+  pageRequests.length=0;routes.length=0;await replacementPage.continueAction();await settle();assert(!pageRequests.some(r=>r.method==='POST'));assert.equal(routes.length,1)
+  // 非房主、结束失败和仍有其他桌都不能继续开桌。
+  oldStatus='active';pageApp.globalData.userID=9;pageRequests.length=0;routes.length=0;confirmation=null
+  await replacementPage.continueAction();await settle();assert.equal(confirmation,null);assert(!pageRequests.some(r=>r.method==='POST'));assert.equal(routes.at(-1).url,'/pages/room/room?game_id=42')
+  pageApp.globalData.userID=1;failEnd=true;routes.length=0;await replacementPage.continueAction();confirmation.success({confirm:true});await settle();assert.equal(routes.length,0);assert(replacementPage.data.description.includes('结束失败'))
+  failEnd=false;currentGames=[{game_id:99,status:'active'}];await replacementPage.continueAction();confirmation.success({confirm:true});await settle();assert.equal(routes.length,0);assert(replacementPage.data.description.includes('仍有进行中的牌桌'))
+  // 超时后再点击重新读取旧桌状态，不能重复结束已经结束的桌。
+  currentGames=[];pageRequests.length=0;await replacementPage.continueAction();await settle();assert(!pageRequests.some(r=>r.method==='POST'));assert.equal(routes.length,1)
+  oldStatus='forming';pageRequests.length=0;routes.length=0;confirmation=null;await replacementPage.continueAction();await settle();assert.equal(confirmation,null);assert(!pageRequests.some(r=>r.method==='POST'));assert(replacementPage.data.description.includes('取消牌局'))
+  oldStatus='active';await replacementPage.continueAction();const staleConfirmation=confirmation
+  replacementPage.applyAgentHandoff({action:'guide',topic:'profile'});pageRequests.length=0;staleConfirmation.success({confirm:true});await settle();assert(!pageRequests.some(r=>r.method==='POST'));assert.equal(replacementPage.data.opening,false)
+  replacementPage.applyAiQuery('action=replace&game_id=42&mode=round&rake_target=-1&rake_per_round=2');assert.equal(replacementPage.data.action,'guide')
+  console.log('PASS 换桌页面：只读加载、取消、本人确认、实际结束后预填、非房主、结束失败、旧桌已结束、当前桌复核与非法参数')
+
+  let profilePage
+  load('pages/profile/profile.js',{getApp:()=>({globalData:{token:'t',nickname:'本人',avatarURL:'/a',userID:1}}),Page:p=>profilePage=p,require:n=>n.includes('guard')?{ensureAsync:async()=>true}:n.endsWith('/util')?{navPadding:()=>0,avatarColor:()=>''}:n.includes('prefs')?{getVoice:()=>false,getVibrate:()=>false}:{}})
+  profilePage.data={...profilePage.data};profilePage.setData=d=>Object.assign(profilePage.data,d)
+  profilePage.loadStats=profilePage.loadBadges=profilePage.loadRank=()=>{}
+  profilePage.onLoad({ai_edit_profile:'1'});profilePage.onShow();await settle();assert.equal(profilePage.data.editing,true);assert.equal(profilePage.data.tempNickname,'本人')
+  profilePage.cancelEdit();assert.equal(profilePage.data.editing,false)
+  console.log('PASS 资料接力打开原生编辑区域，可取消且不创建牌桌')
   let room
   load('pages/room/room.js',{getApp:()=>({globalData:{}}),Page:p=>room=p,require:n=>n.includes('score-tags')?{SCORE_TAGS:[],PRESETS:[]}:{}})
   room.data={players:players.map(p=>({...p,isSelf:p.user_id===1})),dissolved:false};room._pendingAiScore={playerId:2,amount:10};room.myPlayerID=()=>1;room.setData=d=>Object.assign(room.data,d);let modal

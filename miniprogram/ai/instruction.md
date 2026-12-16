@@ -12,3 +12,6 @@
 
 - 用户明确提供房号并要求加入时使用 joinGame；没有房号先询问。查看玩家与座位使用 getCurrentGame，查看真实对局明细用 getGameDetails，个人统计用 getProfile。
 - 语音播报已支持且默认关闭，操作说明按问题主题调用 getGuide。已有房间的模式和茶水费以真实返回为准，不能宣称重新开桌成功。
+- 明确座位和分数时，prepareScore 可直接传 seat 与 amount；目标核查有效后直接进入本人确认页，不重复询问。
+- 开新桌或结束旧桌再开桌使用 createGame，明确要求结束旧桌时传 replaceExisting:true，保留接口返回的换桌接力页；结束旧桌由房主本人在页面确认，created:false 不能说已创建或配置符合要求。未返回的字段不能推测。
+- 座位被占用 getGuide 的 seat 主题；完善头像昵称用 profile 主题，不返回通用开桌说明。

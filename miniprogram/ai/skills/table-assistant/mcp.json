@@ -180,7 +180,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -222,7 +224,7 @@
     },
     {
       "name": "createGame",
-      "description": "仅在用户明确要求时创建计分牌桌；已有牌桌时返回原房间，资料未完善时引导进入小程序完成",
+      "description": "用户明确开桌或结束旧桌再开桌时使用，传新桌配置。已有桌返回真实配置与created:false，不能声称满足新配置；冲突时保留换桌接力页，由房主本人核对确认结束旧桌，再回首页开桌",
       "_meta": {
         "ui": {
           "pagePath": "/pages/room/room"
@@ -250,6 +252,10 @@
             "minimum": 1,
             "maximum": 10000,
             "description": "每局茶水费积分"
+          },
+          "replaceExisting": {
+            "type": "boolean",
+            "description": "用户明确要求结束旧桌再开桌时为true，仅提供本人确认的换桌页，不自动结束。用户要求保留旧桌时不传或false"
           }
         },
         "required": [],
@@ -415,7 +421,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -457,7 +465,7 @@
     },
     {
       "name": "prepareScore",
-      "description": "给当前牌桌的一位牌友准备正整数积分，必须进入小程序由用户确认，不自动改分",
+      "description": "给当前牌桌的牌友准备正整数积分。用户已明确座位和分数时直接传seat与amount，核查在座且不是本人后直接准备确认页，不重复询问；最终由用户本人确认，不自动改分",
       "_meta": {
         "ui": {
           "pagePath": "/pages/room/room"
@@ -480,6 +488,12 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 1000000
+          },
+          "seat": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "用户明确的接收座位：东1、南2、西3、北4；接口核查真实在座玩家，不能给本人或离座玩家"
           }
         },
         "required": [
@@ -647,7 +661,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -883,7 +899,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -925,7 +943,7 @@
     },
     {
       "name": "getGuide",
-      "description": "按开桌、入桌、给分、战绩、模式主题解释步骤；不创建房间或修改积分。问题涉及给分时必须返回给分说明，不只返回首页概览",
+      "description": "按问题返回对应说明页，不创建或改分。座位被占用seat，完善头像昵称用profile（含编辑入口），给分用score；保留返回路径",
       "_meta": {
         "ui": {
           "pagePath": "/pages/ai-entry/ai-entry"
@@ -950,9 +968,11 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ],
-            "description": "按用户问题选择具体主题；给分说明用score，入桌用join，综合流程用overview"
+            "description": "座位被占seat，完善头像昵称profile，给分score，邀请join，开桌create，综合流程overview"
           }
         },
         "required": [],
@@ -1118,7 +1138,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -1340,7 +1362,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -1561,7 +1585,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {
@@ -1775,7 +1801,9 @@
               "modes",
               "voice",
               "fees",
-              "manual"
+              "manual",
+              "seat",
+              "profile"
             ]
           },
           "joined": {

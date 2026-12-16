@@ -162,10 +162,11 @@ Page({
     navPadding: 0
   },
 
-  applyAgentHandoff() { this.onShow() },
+  applyAgentHandoff(options) { this._aiEditProfile=options && options.ai_edit_profile==='1';this.onShow() },
 
   onLoad(options) {
-    if(app.consumeAiHandoff)app.consumeAiHandoff('pages/profile/profile',this,options)
+    options=app.consumeAiHandoff?app.consumeAiHandoff('pages/profile/profile',this,options):options || {}
+    this._aiEditProfile=options.ai_edit_profile==='1'
     // 顶部无导航条，内容需让出状态栏 + 胶囊按钮高度
     this.setData({ navPadding: util.navPadding() })
   },
@@ -188,6 +189,7 @@ Page({
         vibrateEnabled: prefs.getVibrate()
       })
       if (isLoggedIn) {
+        if(this._aiEditProfile){this._aiEditProfile=false;this.goEditProfile()}
         this.loadStats()
         this.loadBadges()
         this.loadRank()
