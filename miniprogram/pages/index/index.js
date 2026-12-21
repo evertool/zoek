@@ -29,6 +29,7 @@ Page({
     profileSheet: false,
     navPadding: 0,
     selectedMode: 'round',
+    rakePanelHeight: 'auto',
     rakeTargetInput: '',
     rakePerRoundInput: '2',
     rakeTarget: 0,
@@ -42,16 +43,29 @@ Page({
     let seen = false
     try { seen = !!wx.getStorageSync(HOME_GUIDE_KEY) } catch (e) {}
     if (['round','free'].includes(options.ai_mode)) {
-      this.setData({selectedMode:options.ai_mode})
+      this.setData({selectedMode:options.ai_mode,rakePanelHeight:options.ai_mode==='free'?'0px':'auto'})
       const target=Number(options.ai_rake_target), perRound=Number(options.ai_rake_per_round)
       if (options.ai_mode==='round' && Number.isInteger(target) && target>=0 && target<=100000 && Number.isInteger(perRound) && perRound>0 && perRound<=10000) this.recalcRakePreview(String(target),String(perRound))
     }
     this.setData({ navPadding: util.navPadding(), showFirstGuide: !seen && !app.globalData.pendingRoute && !options.ai_mode })
   },
 
+  onReady() {
+    this.measureRakePanel()
+  },
+
+  measureRakePanel() {
+    if (!this.createSelectorQuery) return
+    this.createSelectorQuery().select('.create-rake-clip').boundingClientRect(rect => {
+      if (!rect || rect.height <= 0) return
+      this._rakePanelHeight = rect.height + 'px'
+      this.setData({ rakePanelHeight: this.data.selectedMode === 'round' ? this._rakePanelHeight : '0px' })
+    }).exec()
+  },
+
   applyAgentHandoff(options) {
     if(!['round','free'].includes(options.ai_mode))return
-    this.setData({selectedMode:options.ai_mode,showFirstGuide:false})
+    this.setData({selectedMode:options.ai_mode,showFirstGuide:false,rakePanelHeight:options.ai_mode==='free'?'0px':this._rakePanelHeight || 'auto'},()=>this.measureRakePanel())
     const target=Number(options.ai_rake_target),perRound=Number(options.ai_rake_per_round)
     if(options.ai_mode==='round' && Number.isInteger(target) && target>=0 && target<=100000 && Number.isInteger(perRound) && perRound>0 && perRound<=10000)this.recalcRakePreview(String(target),String(perRound))
   },
@@ -341,8 +355,8 @@ Page({
   // ===== 开台模式选择（锁局模式 vs 自由模式） =====
   onSelectMode(e) {
     const mode = e.currentTarget.dataset.mode
-    if (mode && mode !== this.data.selectedMode) {
-      this.setData({ selectedMode: mode })
+    if (['round', 'free'].includes(mode) && mode !== this.data.selectedMode) {
+      this.setData({ selectedMode: mode, rakePanelHeight: mode === 'round' ? this._rakePanelHeight || 'auto' : '0px' })
       try {
         wx.vibrateShort({ type: 'light' })
       } catch (_) {}
@@ -373,7 +387,7 @@ Page({
       rakeTarget: target,
       rakeEffectivePerRound: perRound,
       rakeEstRounds: estRounds
-    })
+    }, () => this.measureRakePanel())
   },
 
   stopPropagation() {},

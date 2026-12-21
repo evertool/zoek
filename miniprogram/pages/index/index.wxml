@@ -44,7 +44,7 @@
         </view>
         <!-- 开台模式选择（默认推荐锁局模式） -->
         <view class="create-mode-selector" catchtap="stopPropagation">
-          <view class="mode-tab {{selectedMode === 'round' ? 'mode-tab-active' : ''}}" catchtap="onSelectMode" data-mode="round">
+          <view class="mode-tab {{selectedMode === 'round' ? 'mode-tab-active' : ''}}" hover-class="mode-tab-pressed" hover-start-time="0" hover-stay-time="80" catchtap="onSelectMode" data-mode="round">
             <view class="mode-tab-badge">推荐</view>
             <view class="mode-tab-header">
               <!-- <text class="mode-tab-icon">🀄</text> -->
@@ -52,7 +52,7 @@
             </view>
             <text class="mode-tab-desc">拍钟锁局 · 逐局流水</text>
           </view>
-          <view class="mode-tab {{selectedMode === 'free' ? 'mode-tab-active' : ''}}" catchtap="onSelectMode" data-mode="free">
+          <view class="mode-tab {{selectedMode === 'free' ? 'mode-tab-active' : ''}}" hover-class="mode-tab-pressed" hover-start-time="0" hover-stay-time="80" catchtap="onSelectMode" data-mode="free">
             <view class="mode-tab-header">
               <!-- <text class="mode-tab-icon">⚡</text> -->
               <text class="mode-tab-title">自由模式</text>
@@ -61,7 +61,7 @@
           </view>
         </view>
         <!-- 锁局模式专属：单行一体式抽水胶囊栏（选填，默认每局2分，输入总分实时显示局数与每局抽分） -->
-        <view class="create-rake-collapse {{selectedMode === 'round' ? 'create-rake-expanded' : ''}}" catchtap="stopPropagation">
+        <view class="create-rake-collapse {{selectedMode === 'round' ? 'create-rake-expanded' : ''}}" style="height: {{rakePanelHeight}};" catchtap="stopPropagation">
           <view class="create-rake-clip">
             <view class="create-rake-box">
               <view class="create-rake-row">
