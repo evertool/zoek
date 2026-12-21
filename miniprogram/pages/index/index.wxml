@@ -44,6 +44,9 @@
         </view>
         <!-- 开台模式选择（默认推荐锁局模式） -->
         <view class="create-mode-selector" catchtap="stopPropagation">
+          <view class="mode-backdrop {{selectedMode === 'free' ? 'mode-backdrop-free' : ''}}">
+            <view class="mode-backdrop-fill {{selectedMode === 'free' ? 'mode-fill-to-free' : 'mode-fill-to-round'}}"></view>
+          </view>
           <view class="mode-tab {{selectedMode === 'round' ? 'mode-tab-active' : ''}}" hover-class="mode-tab-pressed" hover-start-time="0" hover-stay-time="80" catchtap="onSelectMode" data-mode="round">
             <view class="mode-tab-badge">推荐</view>
             <view class="mode-tab-header">
