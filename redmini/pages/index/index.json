@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "profile-sheet": "/components/profile-sheet/profile-sheet"
+  },
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "雀友伴",
+  "navigationBarBackgroundColor": "#f4f7f4",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f4f7f4"
+}

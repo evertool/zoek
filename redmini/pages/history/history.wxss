@@ -1,0 +1,113 @@
+/* pages/history/history.wxss — 开台手账 v6 Stitch 100% 还原 */
+.page { min-height: 100vh; background: var(--background); padding-bottom: 160rpx; }
+.main-content { padding-left: var(--margin-screen); padding-right: var(--margin-screen); display: flex; flex-direction: column; gap: var(--space-md); }
+
+/* 标题区 */
+.hs-title-section { padding-top: var(--space-xs); }
+.hs-title-row { display: flex; align-items: center; justify-content: space-between; }
+.hs-title-left { display: flex; flex-direction: column; gap: 8rpx; }
+.hs-title-row-inner { display: flex; align-items: baseline; gap: 16rpx; }
+.hs-title { font-size: 48rpx; font-weight: 600; color: var(--on-surface); letter-spacing: -1rpx; }
+.hs-title-badge { padding: 8rpx 16rpx; border-radius: var(--radius-full); background: var(--primary-fixed); color: var(--on-primary-fixed); font-size: 20rpx; font-weight: 500; }
+.hs-subtitle { font-size: 24rpx; color: var(--on-surface-variant); }
+/* 分段器样式对齐雀友榜 .lb-period-tabs/.lb-period-tab（整体容器 + active 小圆点） */
+.hs-day-tabs { display: flex; gap: 8rpx; margin-top: 20rpx; background: var(--surface-container-low); padding: 8rpx; border-radius: var(--radius-xl); }
+.hs-day-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8rpx; padding: 20rpx 0; border-radius: var(--radius-lg); color: var(--on-surface-variant); font-size: 24rpx; font-weight: 500; transition: all 0.2s ease; }
+.hs-day-tab.active { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-card); }
+.hs-tab-dot { width: 12rpx; height: 12rpx; border-radius: 50%; background: var(--secondary-container); }
+.hs-tab-dot-sm { width: 8rpx; height: 8rpx; }
+.hs-round-badge { padding: 4rpx 14rpx; border-radius: var(--radius-full); background: rgba(0, 82, 53, 0.1); color: var(--primary); font-size: 20rpx; font-weight: 600; flex-shrink: 0; }
+.hs-rank-badge { padding: 2rpx 12rpx; border-radius: var(--radius-full); background: var(--secondary-fixed); color: var(--secondary-fixed-variant); font-size: 18rpx; font-weight: 600; flex-shrink: 0; }
+
+/* 本月概览 */
+.hs-overview { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-container-lowest); padding: var(--space-md); box-shadow: var(--shadow-card); }
+.hs-overview-glow { position: absolute; right: -32rpx; bottom: -32rpx; width: 224rpx; height: 224rpx; border-radius: 50%; background: rgba(0, 82, 53, 0.05); pointer-events: none; }
+.hs-overview-header { display: flex; align-items: center; justify-content: space-between; position: relative; }
+.hs-overview-left { display: flex; align-items: center; gap: 16rpx; }
+.hs-overview-icon-wrap { width: 56rpx; height: 56rpx; border-radius: 50%; background: rgba(27, 107, 74, 0.1); display: flex; align-items: center; justify-content: center; }
+.hs-overview-icon { width: 28rpx; height: 28rpx; }
+.hs-overview-title { font-size: 28rpx; font-weight: 600; color: var(--on-surface); }
+.hs-overview-sync { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 16rpx; border-radius: var(--radius-full); background: var(--surface-container-low); }
+.hs-sync-icon { width: 24rpx; height: 24rpx; }
+.hs-sync-text { font-size: 20rpx; color: var(--on-surface-variant); }
+.hs-overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xs); margin-top: var(--space-sm); }
+.hs-overview-cell { display: flex; flex-direction: column; padding: var(--space-xs); border-radius: var(--radius-default); background: var(--surface-container-low); }
+.hs-overview-cell-highlight { background: rgba(0, 82, 53, 0.05); }
+.hs-cell-label { font-size: 20rpx; color: var(--on-surface-variant); }
+.hs-cell-val-row { display: flex; align-items: baseline; gap: 8rpx; margin-top: 4rpx; }
+.hs-cell-val { font-size: 44rpx; font-weight: 700; color: var(--on-surface); }
+.hs-cell-unit { font-size: 20rpx; color: var(--on-surface-variant); }
+
+/* 筛选栏 */
+.hs-filter-bar { display: flex; align-items: center; justify-content: space-between; }
+/* 结果筛选：对齐雀友榜积分榜/段位榜紧凑分段器（.rank-board-seg） */
+.hs-filter-tabs { display: flex; gap: 8rpx; background: var(--surface-container-low); padding: 8rpx; border-radius: var(--radius-xl); }
+.hs-filter-tab { display: flex; align-items: center; justify-content: center; gap: 8rpx; flex: 0 0 auto; padding: 12rpx 36rpx; border-radius: 12rpx; color: var(--on-surface-variant); font-size: 22rpx; font-weight: 500; transition: all 0.2s ease; }
+.hs-filter-tab.active { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-card); }
+.hs-filter-count { font-size: 20rpx; color: var(--outline); }
+
+/* 空状态 */
+.hs-empty { padding: 80rpx 40rpx; }
+
+/* 记录列表 */
+.hs-records { display: flex; flex-direction: column; gap: var(--space-lg); }
+.hs-record-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+.hs-group-header { display: flex; align-items: center; justify-content: space-between; padding: 0 8rpx; }
+.hs-group-left { display: flex; align-items: center; gap: 12rpx; }
+.hs-group-dot { width: 12rpx; height: 12rpx; border-radius: 50%; }
+.hs-group-dot-today { background: var(--primary); }
+.hs-group-dot-recent { background: var(--outline); }
+.hs-group-dot-old { background: var(--outline-variant); }
+.hs-group-date { font-size: 36rpx; font-weight: 600; color: var(--on-surface); }
+.hs-group-tag { padding: 8rpx 12rpx; border-radius: var(--radius-default); background: var(--primary-fixed-dim); color: var(--on-primary-fixed); font-size: 20rpx; font-weight: 500; }
+.hs-group-sub { font-size: 20rpx; color: var(--on-surface-variant); }
+
+/* 记录卡 */
+.hs-record-card { position: relative; z-index: 2; border-radius: var(--radius-lg); background: var(--surface-container-lowest); padding: var(--space-md); box-shadow: var(--shadow-card); overflow: hidden; transition: all 0.2s cubic-bezier(0,0,0.2,1); }
+
+/* 左滑容器 + 删除按钮 */
+.hs-record-card-wrap { position: relative; }
+.hs-record-delete { position: absolute; top: 0; right: 0; bottom: 0; width: 168rpx; z-index: 1; display: flex; align-items: center; justify-content: center; background: #B33A3A; color: #FFFFFF; font-size: 28rpx; font-weight: 600; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; letter-spacing: 4rpx; }
+.hs-record-delete:active { opacity: 0.88; }
+.hs-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-xs); }
+.hs-card-info { flex: 1; min-width: 0; }
+.hs-card-time-row { display: flex; align-items: center; gap: 16rpx; flex-wrap: wrap; }
+.hs-card-time { font-size: 36rpx; font-weight: 600; color: var(--on-surface); }
+.hs-card-status { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 16rpx; border-radius: var(--radius-full); background: var(--surface-container-low); }
+.hs-status-icon { width: 24rpx; height: 24rpx; }
+.hs-card-status text { font-size: 20rpx; color: var(--on-surface-variant); }
+.hs-meta-icon { font-size: 24rpx; }
+.hs-meta-players { display: block; margin-top: 12rpx; font-size: 24rpx; color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 时长与个人赢/输/平局数同行展示 */
+.hs-meta-bottom-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16rpx; margin-top: 8rpx; }
+.hs-meta-duration { display: inline-flex; align-items: center; gap: 8rpx; font-size: 24rpx; color: var(--on-surface-variant); white-space: nowrap; }
+.hs-round-wld { display: inline-flex; align-items: center; gap: 6rpx; padding: 3rpx 14rpx; border-radius: var(--radius-full); background: var(--surface-container-low); font-size: 21rpx; font-weight: 600; white-space: nowrap; }
+.hs-wld-win { color: var(--primary); }
+.hs-wld-lose { color: #b33a3a; }
+.hs-wld-draw { color: var(--on-surface-variant); }
+.hs-wld-sep { color: var(--outline-variant); font-weight: 400; }
+.hs-card-score { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; padding-left: var(--space-xs); }
+.hs-score-val { font-size: 44rpx; font-weight: 700; }
+.hs-score-tag { margin-top: 8rpx; padding: 8rpx 12rpx; border-radius: var(--radius-default); }
+.hs-score-tag-win { background: var(--secondary-fixed); color: var(--on-secondary-fixed); font-size: 20rpx; font-weight: 600; display: flex; align-items: center; gap: 4rpx; }
+.hs-score-tag-icon { width: 20rpx; height: 20rpx; }
+.hs-score-tag-normal { background: var(--surface-container); color: var(--on-surface-variant); font-size: 20rpx; }
+
+/* 卡片底部 */
+.hs-card-footer { margin-top: var(--space-sm); padding-top: var(--space-xs); background: rgba(239, 244, 255, 0.6); margin-left: -32rpx; margin-right: -32rpx; margin-bottom: -32rpx; padding: 16rpx 32rpx; display: flex; align-items: center; justify-content: space-between; }
+.hs-card-status-text { display: flex; align-items: center; gap: 8rpx; font-size: 20rpx; color: var(--primary); }
+.hs-status-text-icon image { width: 24rpx; height: 24rpx; }
+.hs-status-text-icon { display: inline-flex; align-items: center; }
+.hs-status-adjustment { color: var(--secondary); }
+.hs-card-detail { display: flex; align-items: center; gap: 4rpx; }
+.hs-card-detail text { font-size: 20rpx; color: var(--primary); font-weight: 500; }
+.hs-card-arrow { font-size: 24rpx; color: var(--primary); }
+
+/* 底部签名 */
+.hs-footer { display: flex; align-items: center; justify-content: center; gap: 16rpx; padding: var(--space-md) 0 var(--space-xs); }
+.hs-footer-line { width: 80rpx; height: 2rpx; background: var(--surface-container-highest); }
+.hs-footer-icon { width: 28rpx; height: 28rpx; }
+.hs-footer-text { text-align: center; font-size: 24rpx; color: var(--outline); display: block; }
+.hs-footer-sub { text-align: center; font-size: 20rpx; color: var(--outline-variant); margin-top: 4rpx; display: block; }
+
+.load-tip { text-align: center; padding: 40rpx; font-size: 24rpx; color: var(--outline); }

@@ -1,0 +1,561 @@
+<!--pages/room/room.wxml — 台间页 v8 十字桌面版（docs/design/room 100% 还原，逻辑与 v7 一致）-->
+<view class="page">
+  <!-- 顶栏：返回 + 状态胶囊（左） / 出示台码（正中） -->
+  <view class="top-bar" style="padding-top: {{capsuleTop}}px;">
+    <view class="top-bar-left">
+      <view class="nav-back-btn" style="width: {{capsuleHeight}}px; height: {{capsuleHeight}}px;" bindtap="goBack">
+        <image class="nav-back-img" src="/assets/icons/nav-back.svg" mode="aspectFit" />
+      </view>
+      <view class="status-pill" wx:if="{{game}}">
+        <view class="status-dot {{game.status === 'forming' ? 'status-dot-active' : ''}}"></view>
+        <!-- 入座人数取后端的 player_count（只算在座），不能用 players.length——那份含已离座的人 -->
+        <text>{{game.statusText}} ({{game.player_count}}/4)</text>
+      </view>
+    </view>
+    <!-- 还能凑脚就出示台码（拉人入台）：牌局进行中 + 成员没锁 + 未满 4 人，判据见 room.js applyGame -->
+    <view class="qr-text-btn" wx:if="{{canInvite}}" bindtap="openQrModal">
+      <image class="qr-text-icon" src="/assets/icons/table-qrcode.svg" mode="aspectFit" />
+      <text>房码</text>
+    </view>
+    <!-- 结束（房主 · 记分中且有流水）：紧挨房码，原底部按钮上收 -->
+    <view class="end-btn" wx:if="{{isOwner && game.status === 'active' && hasScores}}" bindtap="doEnd">
+      <image class="end-btn-icon" src="/assets/icons/action-exit.svg" mode="aspectFit" />
+      <text>结束</text>
+    </view>
+  </view>
+
+  <!-- 主内容 -->
+  <view class="main-content" wx:if="{{game}}">
+
+    <!-- 桌面卡：渐变底 + 双光晕，十字布局（上/左/右/下四张席位卡 + 中心圆） -->
+    <view class="table-stage {{fx.quake ? 'fx-quake' : ''}}">
+      <view class="stage-blob stage-blob-tr"></view>
+      <view class="stage-blob stage-blob-bl"></view>
+
+      <!-- 席位卡：绝对定位按 pos 落位；fx 命中/弹飞/番茄糊脸作用在 .side-fill 与头像上 -->
+      <view wx:for="{{seats}}" wx:key="seat" class="side-{{item.pos}}"
+        data-seat="{{item.seat}}" bindlongpress="onSeatLongPress">
+        <view class="side-fill {{fx.target === item.pos && fx.hit ? 'fx-hit-shake' : ''}} {{fx.target === item.pos && fx.kicked ? 'fx-avatar-kick' : ''}} {{fx.target === item.pos && fx.tomatoHeavy ? 'fx-tomato-heavy' : ''}} {{fx.target === item.pos && fx.wetShiver ? 'fx-wet-shiver' : ''}} {{fx.target === item.pos && fx.luckPull ? 'fx-luck-pull' : ''}} {{fx.luckFrom === item.pos && fx.luckSuck ? 'fx-luck-suck' : ''}} {{fx.luckFrom === item.pos && fx.luckInhaleBurst ? 'fx-luck-inhale-burst' : ''}}">
+          <block wx:if="{{item.player}}">
+            <!-- 点头像/昵称 = 打开道具盒，目标就是本席位 -->
+            <view class="seat-head" hover-class="seat-head-active" catchtap="openPropModal"
+              data-pos="{{item.pos}}" data-pid="{{item.player.player_id}}" data-name="{{item.player.nickname}}">
+              <view class="seat-avatar-wrap {{fx.giveHit[item.pos] ? 'fx-give-bounce' : ''}}">
+                <image class="seat-avatar" src="{{item.player.avatar_url}}" mode="aspectFill" wx:if="{{item.player.avatar_url}}" />
+                <view class="seat-avatar seat-avatar-ph" wx:else>{{item.player.nickname[0]}}</view>
+                <!-- 脸上流淌番茄酱层（丢番茄命中后显现） -->
+                <view class="face-sauce {{fx.sauceTarget === item.pos ? 'fx-sauce-on' : ''}}">
+                  <image src="/assets/icons/fx-tomato-face.svg" mode="aspectFill" />
+                </view>
+                <!-- 头像淋湿滴水层（泼冷水命中后持续 3.2s） -->
+                <view class="face-wet {{fx.wetTarget === item.pos ? 'fx-wet-on' : ''}}">
+                  <image src="/assets/icons/fx-water-face.svg" mode="aspectFill" />
+                </view>
+                <!-- 吸欧气嘟嘴猛吸层（发起人头像叠加） -->
+                <view class="face-suck {{fx.luckFrom === item.pos && fx.luckSuck ? 'fx-suck-on' : ''}}">
+                  <image src="/assets/icons/fx-luck-suck.svg" mode="aspectFit" />
+                </view>
+                <!-- 给分到账：翡翠金光波纹 -->
+                <view class="give-ripple {{fx.giveHit[item.pos] ? 'give-ripple-on' : ''}}"></view>
+              </view>
+              <view class="seat-meta">
+                <view class="seat-owner-tag" wx:if="{{item.isOwner}}">房主</view>
+                <text class="seat-name">{{item.player.nickname}}</text>
+              </view>
+            </view>
+            <text class="seat-score {{item.score >= 0 ? 'text-positive' : 'text-negative'}}">{{item.score >= 0 ? '+' : ''}}{{item.score}}</text>
+            <!-- 给分：我出分、对方得分（自己那一席不给分；已散台的台不给分） -->
+            <view class="give-btn" wx:if="{{!item.isSelf && !dissolved}}" catchtap="openScoringModal"
+              data-seat="{{item.seat}}" data-name="{{item.player.nickname}}" data-player-id="{{item.player.player_id}}">
+              <text class="give-btn-plus">＋</text><text>给分</text>
+            </view>
+            <!-- <view class="give-btn give-btn-self" wx:elif="{{item.isSelf}}"><text>我</text></view> -->
+          </block>
+          <block wx:else>
+            <image class="seat-empty-ring" src="/assets/icons/table-seat-empty-user.svg" mode="aspectFit" />
+            <text class="seat-empty-text">待入座</text>
+            <view class="invite-btn" hover-class="invite-btn-active">
+              <image class="invite-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" />
+              <text>邀请</text>
+              <button class="invite-hit" open-type="share" data-seat="{{item.seat}}" bindtap="onSeatInviteTap"></button>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- 经典罗盘中心盘（设计图同款：金属车削罗盘 + 内嵌刻度四风 + 翡翠玉盘 + 立体「發」牌） -->
+      <view class="table-center-dial">
+        <view class="dial-bezel"></view>
+        <view class="dial-face">
+          <text class="dial-wind dial-wind-left">东</text>
+          <text class="dial-wind dial-wind-top">南</text>
+          <text class="dial-wind dial-wind-right">西</text>
+          <text class="dial-wind dial-wind-bottom">北</text>
+          <view class="dial-ring-groove"></view>
+          <view class="dial-jade-ring">
+            <view class="dial-mahjong-tile">
+              <text class="dial-mahjong-char">發</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 长按换座提示 -->
+      <view class="stage-hint">
+        <image class="stage-hint-icon" src="/assets/icons/sys-info-circle.svg" mode="aspectFit" />
+        <text>点头像可送道具 · 长按可申请换位</text>
+      </view>
+
+      <!-- 席位互动道具 fx 层：只做动画（pointer-events:none，不挡任何操作） -->
+      <view class="fx-stage">
+        <!-- 扔飞拖鞋 -->
+        <block wx:if="{{fx.slipper}}">
+          <view class="fx-slipper" style="{{fx.slipper.style}}">
+            <view class="fx-slipper-inner">
+              <image src="/assets/icons/fx-slipper.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </block>
+        <!-- 命中星芒 -->
+        <view wx:if="{{fx.stars}}" class="fx-stars {{fx.stars.on ? 'fx-on' : ''}}" style="{{fx.stars.style}}">
+          <text class="fx-star">⭐</text>
+          <text class="fx-star-b">💥</text>
+          <text class="fx-star-c">✨</text>
+        </view>
+        <!-- 台下猛踢：三重冲击波 + 大脚 + 火花 -->
+        <block wx:if="{{fx.kick}}">
+          <view class="fx-shock-center" style="{{fx.kick.style}}">
+            <view class="fx-shock fx-shock-1 {{fx.kick.run ? 'fx-run-1' : ''}}"></view>
+            <view class="fx-shock fx-shock-2 {{fx.kick.run ? 'fx-run-2' : ''}}"></view>
+            <view class="fx-shock fx-shock-3 {{fx.kick.run ? 'fx-run-3' : ''}}"></view>
+          </view>
+          <view class="fx-foot {{fx.kick.run ? 'fx-run' : ''}}" style="left: {{fx.kick.footX}}px; top: {{fx.kick.footY}}px;"><text>🦶</text></view>
+          <view class="fx-sparks {{fx.kick.hit ? 'fx-on' : ''}}" style="left: {{fx.kick.cx}}px; top: {{fx.kick.cy}}px;">
+            <text>💥</text>
+            <text class="fx-spark-b">💢</text>
+            <text class="fx-spark-c">⚡</text>
+          </view>
+        </block>
+        <!-- 泼桶冷水（原 flower 键升级）：水桶猛倾 + 蓝白水花四溅 + 头像淋湿滴水 -->
+        <block wx:if="{{fx.flower}}">
+          <view class="fx-splash-stage {{fx.flower.fade ? 'fx-fade' : ''}}">
+            <view class="fx-splash-bucket {{fx.flower.tilt ? 'fx-tilt' : ''}}" style="left: {{fx.flower.bucketX}}px; top: {{fx.flower.bucketY}}px;">
+              <image src="/assets/icons/fx-water-bucket.svg" mode="aspectFit" />
+            </view>
+            <view class="fx-water-stream" style="{{fx.flower.streamStyle}}"><view class="fx-water-flow {{fx.flower.pouring ? 'fx-on' : ''}}"><image class="fx-water-sheet" src="/assets/icons/fx-water-pour.svg" mode="scaleToFill" /><view class="fx-water-ripple"></view></view></view>
+            <view wx:if="{{fx.flower.splash}}" class="fx-splash-burst" style="left: {{fx.flower.x}}px; top: {{fx.flower.y}}px;">
+              <view class="fx-splash-wave"></view>
+              <view class="fx-splash-drop d1" style="--tx:-118rpx;--ty:-88rpx;"></view>
+              <view class="fx-splash-drop d2" style="--tx:120rpx;--ty:-82rpx;"></view>
+              <view class="fx-splash-drop d3" style="--tx:-134rpx;--ty:24rpx;"></view>
+              <view class="fx-splash-drop d4" style="--tx:132rpx;--ty:30rpx;"></view>
+              <view class="fx-splash-drop d5" style="--tx:-72rpx;--ty:108rpx;"></view>
+              <view class="fx-splash-drop d6" style="--tx:76rpx;--ty:104rpx;"></view>
+              <text class="fx-splash-emoji e1">💦</text>
+              <text class="fx-splash-emoji e2">❄️</text>
+            </view>
+          </view>
+        </block>
+        <!-- 请喝冰可乐（原 tea 键升级）：冰可乐瓶倾斜倒出汽水 + 冰块绵密白沫与上升气泡 -->
+        <block wx:if="{{fx.tea}}">
+          <view class="fx-cola-bottle {{fx.tea.tilt ? 'fx-tilt' : ''}}" style="left: {{fx.tea.potX}}px; top: {{fx.tea.potY}}px;">
+            <image src="/assets/icons/fx-cola-bottle.svg" mode="aspectFit" />
+          </view>
+          <view class="fx-tea-stream {{fx.tea.pour ? 'fx-on' : ''}}" style="left: {{fx.tea.streamX}}px; top: {{fx.tea.streamY}}px; width: {{fx.tea.streamW}}px; height: {{fx.tea.streamH}}px; transform: rotate({{fx.tea.rot}}deg);">
+            <image src="/assets/icons/fx-cola-stream.svg" mode="aspectFit" />
+          </view>
+          <view class="fx-cola-glass" style="left: {{fx.tea.cupX}}px; top: {{fx.tea.cupY}}px;">
+            <view class="cola-fizz {{fx.tea.pour ? 'fx-on' : ''}}"><view class="fb1"></view><view class="fb2"></view><view class="fb3"></view></view>
+            <view class="cola-cup-body">
+              <view class="cola-liquid {{fx.tea.pour ? 'fx-on' : ''}}">
+                <view class="cola-foam"></view>
+                <view class="cola-ice i1"></view>
+                <view class="cola-ice i2"></view>
+              </view>
+            </view>
+          </view>
+        </block>
+        <!-- 丢番茄：抛物线飞行 → 冲击闪光 + 碎块爆散 + 剧震震屏 → 大爆浆糊脸 -->
+        <block wx:if="{{fx.tomato}}">
+          <view wx:if="{{fx.tomato.phase === 'fly'}}" class="fx-tomato-fly" style="{{fx.tomato.style}}">
+            <image src="/assets/icons/fx-tomato-fly.svg" mode="aspectFit" />
+          </view>
+          <view wx:if="{{fx.tomato.phase === 'splat'}}" class="fx-tomato-stage {{fx.tomato.fade ? 'fx-fade' : ''}}" style="left: {{fx.tomato.x}}px; top: {{fx.tomato.y}}px;">
+            <view class="fx-tomato-blast"></view>
+            <view class="fx-frag" style="--tx:150rpx;--ty:-130rpx;--rot:180deg;"><text class="fx-frag-emoji">🍅</text></view>
+            <view class="fx-frag" style="--tx:-160rpx;--ty:-100rpx;--rot:-220deg;"><view class="fx-frag-dot"></view></view>
+            <view class="fx-frag" style="--tx:130rpx;--ty:140rpx;--rot:140deg;"><view class="fx-frag-chip"></view></view>
+            <view class="fx-frag" style="--tx:-140rpx;--ty:120rpx;--rot:-160deg;"><view class="fx-frag-dot d2"></view></view>
+            <view class="fx-frag" style="--tx:20rpx;--ty:-180rpx;--rot:90deg;"><view class="fx-frag-stem"></view></view>
+            <view class="fx-frag" style="--tx:-40rpx;--ty:170rpx;--rot:-45deg;"><text class="fx-frag-emoji">💥</text></view>
+            <image class="fx-tomato-big" src="/assets/icons/fx-tomato-splatter.svg" mode="aspectFit" />
+          </view>
+        </block>
+        <!-- 吸口欧气：目标气雾被抽离 + 连续气流吸向发起人嘴边 + 吸气旋涡 + 吸收金光 -->
+        <block wx:if="{{fx.luck}}">
+          <view class="fx-luck-stage {{fx.luck.fade ? 'fx-fade' : ''}}">
+            <view class="fx-luck-aura" style="left: {{fx.luck.auraX}}px; top: {{fx.luck.auraY}}px;">
+              <view class="fx-luck-ring"></view>
+            </view>
+            <view class="fx-luck-vortex {{!fx.luck.absorbed ? 'fx-on' : ''}}" style="left: {{fx.luck.absorbX}}px; top: {{fx.luck.absorbY}}px;">
+              <view class="fx-luck-swirl"></view>
+            </view>
+            <view class="fx-luck-mist" wx:if="{{!fx.luck.absorbed}}" style="{{fx.luck.mistStyle}}">
+              <view class="fx-luck-ribbon r1"></view><view class="fx-luck-ribbon r2"></view><view class="fx-luck-ribbon r3"></view>
+              <view class="fx-luck-wisp w1"></view><view class="fx-luck-wisp w2"></view><view class="fx-luck-wisp w3"></view>
+            </view>
+            <view class="fx-luck-absorb {{fx.luck.absorbed ? 'fx-on' : ''}}" style="left: {{fx.luck.absorbX}}px; top: {{fx.luck.absorbY}}px;">
+              <view class="fx-luck-burst"></view>
+            </view>
+          </view>
+        </block>
+        <!-- 放礼花：皇冠落顶 + 彩色纸屑爆散飘落 -->
+        <block wx:if="{{fx.firework}}">
+          <view class="fx-fw-stage {{fx.firework.fade ? 'fx-fade' : ''}}" style="left: {{fx.firework.x}}px; top: {{fx.firework.y}}px;">
+            <view class="fx-fw-ring"></view>
+            <text class="fx-fw-crown">👑</text>
+            <view class="fx-fw-piece c1" style="--tx:-128rpx;--ty:-118rpx;--rot:-180deg;"></view>
+            <view class="fx-fw-piece c2" style="--tx:132rpx;--ty:-110rpx;--rot:210deg;"></view>
+            <view class="fx-fw-piece c3" style="--tx:-96rpx;--ty:104rpx;--rot:-140deg;"></view>
+            <view class="fx-fw-piece c4" style="--tx:104rpx;--ty:112rpx;--rot:165deg;"></view>
+            <view class="fx-fw-piece c5" style="--tx:0rpx;--ty:-146rpx;--rot:90deg;"></view>
+            <view class="fx-fw-piece c6" style="--tx:-148rpx;--ty:12rpx;--rot:-95deg;"></view>
+            <view class="fx-fw-piece c7" style="--tx:150rpx;--ty:-8rpx;--rot:125deg;"></view>
+            <view class="fx-fw-piece c8" style="--tx:18rpx;--ty:134rpx;--rot:-60deg;"></view>
+            <view class="fx-fw-piece w2 c2" style="--tx:-110rpx;--ty:-72rpx;--rot:155deg;"></view>
+            <view class="fx-fw-piece w2 c5" style="--tx:118rpx;--ty:-68rpx;--rot:-145deg;"></view>
+            <view class="fx-fw-piece w2 c3" style="--tx:-68rpx;--ty:96rpx;--rot:120deg;"></view>
+            <view class="fx-fw-piece w2 c7" style="--tx:78rpx;--ty:92rpx;--rot:-110deg;"></view>
+            <text class="fx-fw-emoji e1">🎉</text>
+            <text class="fx-fw-emoji e2">🎊</text>
+          </view>
+        </block>
+        <!-- 送红玫瑰：轻盈飞抵头像，绽放并飘出爱心花瓣 -->
+        <block wx:if="{{fx.smoke}}">
+          <view wx:if="{{fx.smoke.phase === 'fly'}}" class="fx-rose-fly" style="{{fx.smoke.style}}">
+            <view class="fx-rose-flight"><image src="/assets/icons/fx-red-rose.svg" mode="aspectFit" /></view>
+          </view>
+          <view wx:if="{{fx.smoke.phase === 'bloom'}}" class="fx-rose-stage {{fx.smoke.fade ? 'fx-fade' : ''}}" style="left: {{fx.smoke.x}}px; top: {{fx.smoke.y}}px;">
+            <view class="fx-rose-halo"></view>
+            <image class="fx-rose-bloom" src="/assets/icons/fx-red-rose.svg" mode="aspectFit" />
+            <text class="fx-rose-heart h1">♥</text><text class="fx-rose-heart h2">♥</text><text class="fx-rose-heart h3">♥</text>
+            <view class="fx-rose-petal p1"></view><view class="fx-rose-petal p2"></view><view class="fx-rose-petal p3"></view>
+          </view>
+        </block>
+        <!-- 给分动画（可多组并行）：每组 = -N 徽章下沉 + 4 枚筹码抛物线飞抵 + 到账浮升 +N -->
+        <block wx:if="{{fx.gives.length}}">
+          <block wx:for="{{fx.gives}}" wx:for-item="g" wx:key="key">
+            <view class="fx-give-coin" wx:for="{{[0, 1, 2, 3]}}" wx:key="*this" wx:for-item="ci"
+              style="--sx: {{g.fromX}}px; --dx: {{g.toX}}px; --sy: {{g.fromY}}px; --dy: {{g.toY}}px; animation-delay: {{index * 90}}ms;">
+              <view class="fx-give-coin-inner" style="animation-delay: {{index * 90}}ms;"><text>🀄</text></view>
+            </view>
+          </block>
+        </block>
+        <!-- 互动道具播报条（文案统一保留在底部） -->
+        <view wx:if="{{fx.banner}}" class="fx-banner {{fx.banner.on ? 'fx-on' : ''}}">
+          <text class="banner-icon">{{fx.banner.icon || '🎉'}}</text>
+          <view style="flex: 1; min-width: 0;">
+            <text class="banner-title">{{fx.banner.title}}</text>
+            <view class="banner-desc"><text>{{fx.banner.desc}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 锁局模式：独立下放中控卡片（局号 + 四家动态收支 + 拟物黄铜拍钟） -->
+    <view class="round-lock-card" wx:if="{{game.mode !== 'free'}}">
+      <view class="round-lock-left">
+        <!-- 局号纯净胶囊 + 抽水进度与完成标记 -->
+        <view class="round-lock-header">
+          <view class="round-lock-badge">
+            <text class="round-lock-num">第{{currentRoundNumber || 1}}局</text>
+          </view>
+          <view class="round-rake-pill {{game.rake_completed ? 'round-rake-pill-done' : ''}}" wx:if="{{game.rake_target > 0}}">
+            <text class="round-rake-total">茶水费 {{game.rake_collected || 0}}/{{game.rake_target}}分</text>
+            <text class="round-rake-dot">·</text>
+            <text class="round-rake-per">{{isRoundLocked && game.current_round_rake > 0 ? ('本局计' + game.current_round_rake + '分') : ('每局' + (game.rake_per_round || 2) + '分')}}</text>
+            <text class="round-rake-done-tag" wx:if="{{game.rake_completed}}">✓ 已完成</text>
+          </view>
+        </view>
+        <!-- 2x2 四家本局动态收支网格 -->
+        <view class="round-lock-grid">
+          <view class="round-lock-item" wx:for="{{roundScoreList}}" wx:key="seat">
+            <image class="round-lock-avatar" src="{{item.player.avatar_url}}" mode="aspectFill" wx:if="{{item.player && item.player.avatar_url}}" />
+            <image class="round-lock-avatar" src="/assets/icons/table-seat-empty-user.svg" mode="aspectFit" wx:elif="{{!item.player}}" />
+            <view class="round-lock-avatar round-lock-avatar-ph" wx:else style="{{item.avatarColor ? 'background:' + item.avatarColor : ''}}"><text>{{item.avatarInitial}}</text></view>
+            <text class="round-lock-name">{{item.nickname}}</text>
+            <text class="round-lock-val {{item.score > 0 ? 'text-positive' : (item.score < 0 ? 'text-negative' : 'text-zero')}}">{{item.scoreText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 右侧：拟物化黄铜拍钟锁局按钮 -->
+      <view class="round-lock-right">
+        <view class="ding-bell-wrap {{dingPressing ? 'ding-bell-pressed' : ''}}" catchtap="onDingBellTap">
+          <!-- 3D 拟物金属铜铃钟体 -->
+          <view class="ding-bell-dome {{isRoundLocked ? 'is-locked' : (hasRoundScores ? 'is-ready' : 'is-idle')}}">
+            <view class="ding-bell-knob"></view>
+          </view>
+          <!-- 拍钟锁局底座按钮 -->
+          <view class="ding-bell-btn {{isRoundLocked ? 'is-locked' : (!hasRoundScores ? 'is-disabled' : '')}}" hover-class="{{(!isRoundLocked && hasRoundScores) ? 'ding-bell-active' : ''}}">
+            <view class="ding-bell-cap">
+              <text class="ding-bell-icon">{{isRoundLocked ? '🔒' : '🔔'}}</text>
+              <text class="ding-bell-text">{{isRoundLocked ? '已锁局' : (hasRoundScores ? '拍钟锁局' : '待记分')}}</text>
+            </view>
+          </view>
+          <view class="ding-bell-ripple {{dingRippling ? 'ding-bell-ripple-active' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 流水账单：上滑翻下一页，下滑收回（手势在 room.js onLedgerTouch*） -->
+    <view class="ledger-card" bindtouchstart="onLedgerTouchStart" bindtouchend="onLedgerTouchEnd">
+      <view class="ledger-header">
+        <view class="ledger-icon-chip">
+          <image class="ledger-icon" src="/assets/icons/sys-receipt-long.svg" mode="aspectFit" />
+        </view>
+        <text class="ledger-title">流水账单</text>
+        <text class="ledger-count">共 {{ledger.length}} 笔</text>
+      </view>
+      <view class="ledger-list">
+        <view class="ledger-item {{item.isRevoked ? 'ledger-item-revoked' : ''}}" wx:for="{{ledger}}" wx:key="id" wx:if="{{index < ledgerShown}}">
+          <image class="ledger-avatar" src="{{item.avatar}}" mode="aspectFill" wx:if="{{item.avatar}}" />
+          <view class="ledger-avatar ledger-avatar-ph" wx:else>{{item.peerInitial}}</view>
+          <view class="ledger-info">
+            <text class="ledger-item-title">{{item.desc}}</text>
+            <!-- 次行：局号标签（锁局模式）+ 时间与给分标签同行 -->
+            <view class="ledger-item-subline">
+              <view class="ledger-round-tag" wx:if="{{item.roundText}}"><text>{{item.roundText}}</text></view>
+              <text class="ledger-item-sub">{{item.sub}}</text>
+              <view class="ledger-tag ledger-tag-revoked" wx:if="{{item.isRevoked}}"><text>已撤回</text></view>
+              <block wx:if="{{item.tags.length}}">
+                <view class="ledger-tag {{tag === '茶水费' ? 'ledger-tag-rake' : ''}}" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this"><text>{{tag}}</text></view>
+              </block>
+            </view>
+          </view>
+          <view class="ledger-item-right">
+            <view class="ledger-revoke-btn" wx:if="{{item.canRevoke}}" catchtap="onRevokeAdjustment"
+              data-id="{{item.id}}" data-amount="{{item.amount}}" data-to-name="{{item.toName}}">
+              <text>撤回</text>
+            </view>
+            <text class="ledger-item-score {{item.isRevoked ? 'ledger-score-revoked' : (item.score >= 0 ? 'text-positive' : 'text-negative')}}" wx:if="{{item.mine}}">{{item.score >= 0 ? '+' : ''}}{{item.score}}</text>
+            <text class="ledger-item-score {{item.isRevoked ? 'ledger-score-revoked' : 'text-secondary'}}" wx:else>{{item.amount}}</text>
+          </view>
+        </view>
+        <view class="ledger-empty" wx:if="{{ledger.length === 0}}">
+          <text>暂无转分记录</text>
+        </view>
+      </view>
+      <!-- 翻页提示：没有下一页（且至少一笔）就显示「到底了」；更多靠卡片上滑手势 -->
+      <view class="ledger-end" wx:if="{{ledger.length > 0 && ledgerShown >= ledger.length}}">
+        <view class="ledger-end-line"></view>
+        <text>到底了</text>
+        <view class="ledger-end-line"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="room-state" wx:elif="{{loading}}">
+    <view class="room-state-spinner"></view>
+    <text class="room-state-text">加载中...</text>
+  </view>
+
+  <!-- 加载失败 -->
+  <view class="room-state" wx:else>
+    <text class="room-state-text">牌局加载失败</text>
+    <view class="room-state-btn" bindtap="loadGame"><text>重试</text></view>
+  </view>
+
+  <!-- 模态层 1: QR 台码弹窗 -->
+  <view class="modal-overlay {{showQrModal ? 'modal-show' : ''}}" bindtap="closeQrModal">
+    <view class="qr-modal-card" catchtap="stopPropagation">
+      <view class="qr-modal-header">
+        <view>
+          <text class="qr-modal-title">出示房码给牌友</text>
+          <text class="qr-modal-sub">微信扫一扫 · 自动落座未满席位</text>
+        </view>
+        <view class="modal-close-btn" bindtap="closeQrModal"><text>✕</text></view>
+      </view>
+      <view class="qr-modal-body">
+        <view class="qr-modal-loading" wx:if="{{qrLoading}}">
+          <view class="room-state-spinner"></view>
+          <text class="qr-modal-tip">房码生成中...</text>
+        </view>
+        <image class="qr-modal-img" src="{{qrPath}}" mode="aspectFit" wx:elif="{{qrPath}}" />
+        <view class="qr-modal-img-placeholder qr-modal-retry" wx:elif="{{qrError}}" bindtap="retryQRCode">
+          <text class="qr-modal-retry-icon">↻</text>
+          <text class="qr-modal-tip">房码生成失败，点击重试</text>
+        </view>
+        <view class="qr-modal-img-placeholder" wx:else><text>QR</text></view>
+        <text class="qr-modal-room" wx:if="{{qrPath}}">房号：{{game.game_id}}</text>
+        <text class="qr-modal-tip" wx:if="{{qrPath}}">永久有效 · 仅限本局同桌使用</text>
+      </view>
+      <!-- 呼叫雀友：透明 button 命中层拉起微信分享（与座位「呼叫」同款实现） -->
+      <view class="qr-modal-btn" hover-class="qr-modal-btn-active">
+        <image class="qr-modal-btn-icon" src="/assets/icons/share-wechat.svg" mode="aspectFit" />
+        <text>邀请好友</text>
+        <button class="qr-modal-btn-hit" open-type="share"></button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模态层 2: 比分抽屉（点遮罩也可关，与台码/换位/道具一致） -->
+  <view class="modal-overlay modal-bottom {{showScoreModal ? 'modal-show' : ''}}" bindtap="closeScoringModal">
+    <!-- 键盘弹起时整体上移 kbHeight，保证「确认转出」按钮不被键盘挡（见 onKeyboardHeightChange） -->
+    <view class="score-sheet" catchtap="stopPropagation" style="margin-bottom: {{kbHeight}}px">
+      <view class="score-sheet-header">
+        <view class="score-sheet-icon"><image src="/assets/icons/arrows-split-up-and-left-solid-full.svg" mode="aspectFit" /></view>
+        <view class="score-sheet-heading">
+          <text class="score-sheet-title">给分 <text class="score-sheet-name">{{scoreTargetName}}（{{scoreTargetWind}}位）</text></text>
+          <text class="score-sheet-sub">你扣除对应分数，对方增加对应分数</text>
+        </view>
+        <view class="modal-close-btn" bindtap="closeScoringModal"><text>✕</text></view>
+      </view>
+
+      <view class="score-amount-box">
+        <view class="score-step-btn" bindtap="adjustScore" data-delta="-1"><text>−</text></view>
+        <view class="score-amount-center">
+          <text class="score-amount-label">请输入分数</text>
+          <view class="score-amount-value">
+            <!-- 打开抽屉即聚焦（scoreFocus），输入完键盘「完成」或直接点下方确认按钮都能提交；
+                 hold-keyboard：点页面（预设 / ± 按钮 / 遮罩）不再收键盘——否则点一下预设键盘就
+                 收下去再弹回来，闪一下很难受（官方属性，基础库 2.8.2+）。
+                 adjust-position 关掉框架自带顶起，位移完全交给 onKeyboardHeightChange，避免两套叠加 -->
+            <input class="score-amount-input" type="number" maxlength="3" value="{{scoreText}}"
+              placeholder="0" placeholder-class="score-amount-ph"
+              focus="{{scoreFocus}}" hold-keyboard="{{true}}"
+              adjust-position="{{false}}" bindkeyboardheightchange="onKeyboardHeightChange"
+              confirm-type="done" bindfocus="onScoreFocus" bindinput="onScoreInput" bindconfirm="onScoreConfirm" />
+            <text class="score-amount-unit">分</text>
+          </view>
+        </view>
+        <view class="score-step-btn" bindtap="adjustScore" data-delta="1"><text>＋</text></view>
+      </view>
+
+      <!-- 预设：点一下填入，再点同一下直接转出（已在 js 侧上膛），文案跟着状态走。
+           分值来自后端配置（room.js applyScoreConfig，端上缓存 24h），默认 [5,10,20] -->
+      <text class="score-preset-label {{presetArmed ? 'score-preset-label-on' : ''}}">{{presetArmed ? '再点一下「' + presetArmed + ' 分」即刻转出' : '快捷预设分值 · 连点两下直接转出'}}</text>
+      <view class="score-preset-row">
+        <view class="score-preset-btn {{presetArmed === item ? 'score-preset-on' : ''}}" wx:for="{{presetAmounts}}" wx:key="*this" data-val="{{item}}" bindtap="setScoreValue"><text>{{item}} 分</text></view>
+      </view>
+
+      <!-- 给分标签（可多选）：顺序与文案来自后端 /adjustments/config，落库存 code
+           （utils/score-tags.js 映射文案），选中的会跟着这笔转分一起进流水账单。
+           列数跟随标签数（上限 6，防止一行挤爆/换行顶高抽屉） -->
+      <text class="score-tag-label">给分标签 <text class="score-tag-hint">可多选</text></text>
+      <view class="score-tag-row" style="grid-template-columns: repeat({{tagCols}}, 1fr)">
+        <view class="score-tag {{item.on ? 'score-tag-on' : ''}}" wx:for="{{tagOptions}}" wx:key="code"
+          data-code="{{item.code}}" bindtap="toggleScoreTag"><text>{{item.label}}</text></view>
+      </view>
+
+      <view class="score-submit-btn {{currentScore <= 0 ? 'score-submit-btn-off' : ''}}" bindtap="submitScore">
+        <image class="score-submit-icon" src="/assets/icons/status-check-on-primary.svg" mode="aspectFit" />
+        <text>确认转出 {{currentScore}} 分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模态层 3: 换位确认 -->
+  <view class="modal-overlay {{showSwapModal ? 'modal-show' : ''}}" bindtap="closeSwapModal">
+    <view class="swap-modal-card" catchtap="stopPropagation">
+          <view class="swap-modal-icon"><image src="/assets/icons/seat-swap.svg" mode="aspectFit" /></view>
+      <text class="swap-modal-title">申请交换座位</text>
+      <text class="swap-modal-desc">{{swapTargetText}}</text>
+      <view class="swap-modal-tip"><text>对方在手机上点击「同意」后方可互换</text></view>
+      <view class="swap-modal-actions">
+        <view class="swap-cancel-btn" bindtap="closeSwapModal"><text>取消</text></view>
+        <view class="swap-confirm-btn" bindtap="sendSwapRequest"><text>发送申请</text></view>
+      </view>
+      <!-- 台主额外入口：长按他人座位现在一律是「申请换位」，移出改从这里进（离座动作，有流水账单需先「结束散台」结算） -->
+      <view class="swap-kick-btn" wx:if="{{isOwner}}" bindtap="kickFromSwapModal">
+        <text>移出房间</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模态层 4: 收到他人的换位申请（同意 / 拒绝） -->
+  <view class="modal-overlay {{showIncomingSwap ? 'modal-show' : ''}}">
+    <view class="swap-modal-card" catchtap="stopPropagation">
+      <view class="swap-modal-icon"><image src="/assets/icons/seat-swap.svg" mode="aspectFit" /></view>
+      <text class="swap-modal-title">收到换位申请</text>
+      <text class="swap-modal-desc">{{incomingSwap.from_nickname}} 想与你互换座位</text>
+      <view class="swap-modal-tip"><text>{{incomingSwap.swapTip}}</text></view>
+      <view class="swap-modal-actions">
+        <view class="swap-cancel-btn" bindtap="rejectIncomingSwap"><text>拒绝</text></view>
+        <view class="swap-confirm-btn" bindtap="acceptIncomingSwap"><text>同意</text></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模态层 5: 席位互动道具（入口，动画本体在桌面 fx 层） -->
+  <view class="modal-overlay modal-bottom {{showPropModal ? 'modal-show' : ''}}" bindtap="closePropModal">
+    <view class="prop-sheet" catchtap="stopPropagation">
+      <view class="prop-head">
+        <view style="flex: 1; min-width: 0;">
+          <text class="prop-title">互动道具</text>
+          <text class="prop-sub" wx:if="{{propTargetName}}">向【{{propTargetName}}】发送互动微道具或暗号</text>
+        </view>
+        <view class="modal-close-btn" bindtap="closePropModal"><text>✕</text></view>
+      </view>
+      <scroll-view class="prop-scroll" scroll-y="true">
+        <view class="prop-grid">
+          <view class="prop-card prop-card-gold" data-type="luck" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">✨</text><text class="prop-card-tag">反向沾喜</text></view>
+            <view><text class="prop-card-name">吸口欧气</text><text class="prop-card-desc">沾沾喜气，下把换我胡！</text></view>
+          </view>
+          <view class="prop-card prop-card-festive" data-type="firework" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🎉</text><text class="prop-card-tag">膜拜雀神</text></view>
+            <view><text class="prop-card-name">放礼花</text><text class="prop-card-desc">雀神附体，这把太秀啦！</text></view>
+          </view>
+          <view class="prop-card prop-card-mist" data-type="smoke" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🌹</text><text class="prop-card-tag">感谢有你</text></view>
+            <view><text class="prop-card-name">送红玫瑰</text><text class="prop-card-desc">谢谢你，和你打牌真开心！</text></view>
+          </view>
+          <view class="prop-card prop-card-cola" data-type="tea" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🥤</text><text class="prop-card-tag">冰爽冒泡</text></view>
+            <view><text class="prop-card-name">请喝冰可乐</text><text class="prop-card-desc">喝口冰阔落，手下留情！</text></view>
+          </view>
+          <view class="prop-card prop-card-water" data-type="flower" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🪣</text><text class="prop-card-tag">淋湿降温</text></view>
+            <view><text class="prop-card-name">泼桶冷水</text><text class="prop-card-desc">手气太热，赶紧降降温！</text></view>
+          </view>
+          <view class="prop-card" data-type="slipper" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🩴</text><text class="prop-card-tag">物理飞击</text></view>
+            <view><text class="prop-card-name">飞拖鞋</text><text class="prop-card-desc">快点出牌啦，别想太久！</text></view>
+          </view>
+          <view class="prop-card prop-card-hot" data-type="kick" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🦶</text><text class="prop-card-tag">全桌震颤</text></view>
+            <view><text class="prop-card-name">桌下轻踢</text><text class="prop-card-desc">懂事点，快出牌啦！</text></view>
+          </view>
+          <view class="prop-card prop-card-warm" data-type="dimsum" bindtap="useProp">
+            <view class="prop-card-top"><text class="prop-card-emoji">🍅</text><text class="prop-card-tag">番茄暴击</text></view>
+            <view><text class="prop-card-name">丢番茄</text><text class="prop-card-desc">吃个番茄，别乱出牌啦！</text></view>
+          </view>
+        </view>
+      </scroll-view>
+      <text class="prop-foot-tip">道具仅为友谊催化剂，请保持惬意乐道精神</text>
+    </view>
+  </view>
+
+  <!-- Toast -->
+  <view class="toast {{showToast ? 'toast-show' : ''}}">
+    <text>{{toastMsg}}</text>
+  </view>
+
+  <!-- 长按换座 Lottie 动画覆盖层 -->
+  <view class="swap-anim-overlay {{showSwapAnim ? 'swap-anim-show' : ''}}">
+    <canvas type="2d" id="lottie-swap" class="swap-anim-canvas"></canvas>
+  </view>
+
+  <!-- 底部操作栏：仅剩「取消开台」（组桌/开局未记分）与「睇翻记录」（已散台）；
+       结束散台已上收到头部台码旁，仅记分中的台主可见 -->
+  <view class="room-footer safe-bottom" wx:if="{{game && showFooter}}">
+    <view class="foot-btn foot-btn-danger" wx:if="{{isOwner && (game.status === 'forming' || (game.status === 'active' && !hasScores))}}" bindtap="doCancel">
+      <image class="foot-btn-icon" src="/assets/icons/action-exit.svg" mode="aspectFit" /><text class="foot-btn-text">取消牌局</text>
+    </view>
+    <view class="foot-btn" wx:elif="{{game.status === 'ended'}}" bindtap="goRecordDetail">
+      <text class="foot-btn-text">查看战绩</text>
+    </view>
+  </view>
+</view>

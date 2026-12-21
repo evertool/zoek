@@ -1,0 +1,57 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/room/room",
+    "pages/history/history",
+    "pages/detail/detail",
+    "pages/game-detail/game-detail",
+    "pages/game-ledger/game-ledger",
+    "pages/game-chart/game-chart",
+    "pages/rank/rank",
+    "pages/profile/profile",
+    "pages/join/join",
+    "pages/leaderboard/leaderboard"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#f4f7f4",
+    "navigationBarTitleText": "雀友伴",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f7f4"
+  },
+  "tabBar": {
+    "color": "#3f4943",
+    "selectedColor": "#1b6b4a",
+    "backgroundColor": "#f4f7f4",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "牌局",
+        "iconPath": "assets/tabbar/tab-table-default.png",
+        "selectedIconPath": "assets/tabbar/tab-table-active.png"
+      },
+      {
+        "pagePath": "pages/leaderboard/leaderboard",
+        "text": "好友榜",
+        "iconPath": "assets/tabbar/tab-leaderboard-default.png",
+        "selectedIconPath": "assets/tabbar/tab-leaderboard-active.png"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "战绩",
+        "iconPath": "assets/tabbar/tab-history-default.png",
+        "selectedIconPath": "assets/tabbar/tab-history-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我",
+        "iconPath": "assets/tabbar/tab-mine-default.png",
+        "selectedIconPath": "assets/tabbar/tab-mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

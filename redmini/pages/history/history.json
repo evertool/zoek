@@ -1,0 +1,9 @@
+{
+  "usingComponents": {},
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "流水账",
+  "navigationBarBackgroundColor": "#f4f7f4",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f4f7f4"
+}

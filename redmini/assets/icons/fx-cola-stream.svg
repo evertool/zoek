@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 120">
+  <defs>
+    <linearGradient id="colaStream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="45%" stop-color="#5c2108"/>
+      <stop offset="100%" stop-color="#3b1203"/>
+    </linearGradient>
+  </defs>
+  <path d="M44 6 C35 34, 41 72, 44 114" fill="none" stroke="url(#colaStream)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M43 8 C36 35, 40 72, 43 112" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- 碳酸微气泡 -->
+  <circle cx="38" cy="36" r="2.2" fill="#fef3c7" opacity="0.9"/>
+  <circle cx="44" cy="58" r="1.8" fill="#ffffff" opacity="0.85"/>
+  <circle cx="39" cy="82" r="2.4" fill="#fef3c7" opacity="0.9"/>
+  <circle cx="45" cy="98" r="1.6" fill="#ffffff" opacity="0.85"/>
+</svg>

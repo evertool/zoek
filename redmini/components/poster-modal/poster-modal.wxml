@@ -1,0 +1,47 @@
+<!-- components/poster-modal/poster-modal.wxml — 战绩海报预览与分享弹窗 -->
+<view class="pm-root" wx:if="{{visible}}" catchtouchmove="noop">
+  <view class="pm-mask" bindtap="onClose"></view>
+
+  <view class="pm-dialog">
+    <view class="pm-close" bindtap="onClose">
+      <text class="pm-close-icon">×</text>
+    </view>
+
+    <view class="pm-preview-box">
+      <view class="pm-loading" wx:if="{{generating}}">
+        <view class="pm-spinner"></view>
+        <text class="pm-loading-text">正在生成高清战绩海报...</text>
+      </view>
+      <view class="pm-error" wx:elif="{{errorMsg}}">
+        <text class="pm-error-text">{{errorMsg}}</text>
+        <view class="pm-retry-btn" bindtap="onRetry"><text>重新生成</text></view>
+      </view>
+      <image
+        wx:elif="{{posterPath}}"
+        class="pm-preview-img"
+        src="{{posterPath}}"
+        mode="widthFix"
+        show-menu-by-longpress="{{true}}"
+      />
+    </view>
+
+    <text class="pm-hint" wx:if="{{posterPath && !generating}}">长按海报可直接转发，或点击下方按钮</text>
+
+    <view class="pm-actions" wx:if="{{posterPath && !generating}}">
+      <view class="pm-btn pm-btn-save" bindtap="onSaveAlbum">
+        <text>保存到相册</text>
+      </view>
+      <view class="pm-btn pm-btn-share" bindtap="onShareFriend">
+        <text>发给好友 / 群</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 隐藏离屏绘制画布（移出视口，真机 canvasToTempFilePath 兼容性最好） -->
+  <canvas
+    type="2d"
+    id="poster-canvas"
+    class="pm-hidden-canvas"
+    style="width: 750px; height: 1180px;"
+  ></canvas>
+</view>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="colaGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b2d12"/>
+      <stop offset="50%" stop-color="#3b1506"/>
+      <stop offset="100%" stop-color="#1e0802"/>
+    </linearGradient>
+    <linearGradient id="colaLabel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+  </defs>
+  <!-- 倾斜瓶身（瓶口朝左上 (16,24) 方便旋转 -42deg 倒向杯口） -->
+  <g transform="rotate(-38 60 60)">
+    <!-- 瓶口金属边 -->
+    <rect x="49" y="6" width="22" height="8" rx="3" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+    <!-- 瓶颈 -->
+    <path d="M51 14 L69 14 L73 36 C77 44 82 50 82 62 L82 98 C82 106 75 112 66 112 L54 112 C45 112 38 106 38 98 L38 62 C38 50 43 44 47 36 Z" fill="url(#colaGlass)" stroke="#7c2d12" stroke-width="2"/>
+    <!-- 红色可乐腰封 -->
+    <path d="M38 56 L82 56 L82 82 L38 82 Z" fill="url(#colaLabel)"/>
+    <!-- 经典白色波浪丝带 -->
+    <path d="M39 67 Q52 60 60 68 T81 66" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M40 73 Q53 68 61 74 T80 72" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- 玻璃高光与水珠 -->
+    <path d="M46 42 Q43 52 43 96" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="72" cy="46" r="2.2" fill="rgba(255,255,255,0.65)"/>
+    <circle cx="76" cy="92" r="2.5" fill="rgba(255,255,255,0.55)"/>
+    <circle cx="52" cy="98" r="1.8" fill="rgba(255,255,255,0.6)"/>
+  </g>
+</svg>

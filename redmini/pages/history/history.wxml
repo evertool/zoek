@@ -1,0 +1,169 @@
+<!--pages/history/history.wxml — 开台手账 v6 Stitch 100% 还原-->
+<view class="page">
+  <!-- 未登录 -->
+  <view class="empty-state" style="padding-top: {{navPadding}}px;" wx:if="{{!isLoggedIn}}">
+    <view class="empty-tile mj-tile mj-tile-green anim-float">记</view>
+    <view class="empty-text">未登录</view>
+    <view class="text-secondary" style="margin-top: 8rpx;">登录后查看对局记录</view>
+    <button class="btn-primary login-btn anim-fade-up delay-2" bindtap="doLogin">微信登录</button>
+  </view>
+
+  <block wx:if="{{isLoggedIn}}">
+    <view class="main-content" style="padding-top: {{navPadding}}px;">
+      <!-- 标题区 -->
+      <view class="hs-title-section anim-fade-up">
+        <view class="hs-title-row">
+          <view class="hs-title-left">
+            <view class="hs-title-row-inner">
+              <text class="hs-title">流水账</text>
+              <!-- <view class="hs-title-badge">雀局档案</view> -->
+            </view>
+            <text class="hs-subtitle">清清楚楚 · 对局账本 · 一目了然</text>
+          </view>
+        </view>
+        <!-- 日期筛选（近30 / 近7天 / 全部）— 与雀友榜分段器同款 -->
+        <view class="hs-day-tabs">
+          <view class="hs-day-tab {{days === item.days ? 'active' : ''}}" wx:for="{{dayTabs}}" wx:key="days" data-days="{{item.days}}" bindtap="onDayFilter">
+            <text>{{item.label}}</text>
+            <view class="hs-tab-dot" wx:if="{{days === item.days}}"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 本月概览 -->
+      <view class="hs-overview anim-fade-up delay-1">
+        <view class="hs-overview-glow"></view>
+        <view class="hs-overview-header">
+          <view class="hs-overview-left">
+            <view class="hs-overview-icon-wrap">
+              <image class="hs-overview-icon" src="/assets/icons/table-balance-zero-sum.svg" mode="aspectFit" />
+            </view>
+            <text class="hs-overview-title">{{overviewLabel}}</text>
+          </view>
+          <view class="hs-overview-sync">
+            <image class="hs-sync-icon" src="/assets/icons/status-check-success.svg" mode="aspectFit" />
+            <text class="hs-sync-text">已同步{{overview.games}}场实录</text>
+          </view>
+        </view>
+        <view class="hs-overview-grid">
+          <view class="hs-overview-cell">
+            <text class="hs-cell-label">对局场次</text>
+            <view class="hs-cell-val-row">
+              <text class="hs-cell-val">{{overview.games}}</text>
+              <text class="hs-cell-unit">场</text>
+            </view>
+          </view>
+          <view class="hs-overview-cell hs-overview-cell-highlight">
+            <text class="hs-cell-label text-primary">总净积分</text>
+            <view class="hs-cell-val-row">
+              <text class="hs-cell-val {{overview.score >= 0 ? 'text-positive' : 'text-negative'}}">{{overview.score >= 0 ? '+' : ''}}{{overview.score}}</text>
+              <text class="hs-cell-unit text-primary">分</text>
+            </view>
+          </view>
+          <view class="hs-overview-cell">
+            <text class="hs-cell-label">胜率表现</text>
+            <view class="hs-cell-val-row">
+              <text class="hs-cell-val" style="color: var(--secondary);">{{overview.win_rate}}%</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 筛选栏（标签：胜/平/负）— 与雀友榜积分榜/段位榜分段器同款 -->
+      <view class="hs-filter-bar anim-fade-up delay-2">
+        <view class="hs-filter-tabs">
+          <view class="hs-filter-tab {{result === item.value ? 'active' : ''}}" wx:for="{{resultTabs}}" wx:key="value" data-result="{{item.value}}" bindtap="onResultFilter">
+            <text>{{item.label}}</text>
+            <view class="hs-tab-dot hs-tab-dot-sm" wx:if="{{result === item.value}}"></view>
+          </view>
+        </view>
+        <text class="hs-filter-count">共 {{total}} 组记录</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state hs-empty" wx:if="{{games.length === 0 && !loading}}">
+        <view class="empty-tile mj-tile mj-tile-green anim-float">记</view>
+        <view class="empty-text">暂无对局记录</view>
+        <view class="text-secondary" style="margin-top: 8rpx;">打完牌结束结算后就会出现</view>
+      </view>
+
+      <!-- 记录列表（按时间分组） -->
+      <view class="hs-records">
+        <view class="hs-record-group" wx:for="{{groups}}" wx:for-item="group" wx:key="date">
+          <view class="hs-group-header">
+            <view class="hs-group-left">
+              <view class="hs-group-dot hs-group-dot-{{group.dotClass}}"></view>
+              <text class="hs-group-date">{{group.date}}</text>
+              <view class="hs-group-tag" wx:if="{{group.tagText}}">{{group.tagText}}</view>
+            </view>
+            <text class="hs-group-sub">{{group.subText}}</text>
+          </view>
+
+          <view class="hs-record-card-wrap" wx:for="{{group.items}}" wx:for-item="item" wx:key="game_id" data-id="{{item.game_id}}" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchCancel">
+            <view class="hs-record-card {{item.offset < 0 ? 'open' : ''}}" style="transform: translateX({{item.offset}}px); transition: {{item.transition}};" bindtap="goDetail" data-id="{{item.game_id}}">
+              <view class="hs-card-top">
+                <view class="hs-card-info">
+                  <view class="hs-card-time-row">
+                    <text class="hs-card-time">{{item.timeText}}</text>
+                    <view class="hs-card-status">
+                      <image class="hs-status-icon" src="/assets/icons/status-check-success.svg" mode="aspectFit" /><text>{{item.statusText}}</text>
+                    </view>
+                    <view class="hs-round-badge" wx:if="{{item.roundsText}}">{{item.roundsText}}</view>
+                    <view class="hs-rank-badge" wx:if="{{item.is_ranked}}">排位</view>
+                  </view>
+                  <text class="hs-meta-players">牌友: {{item.playersText}}</text>
+                  <view class="hs-meta-bottom-row">
+                    <text class="hs-meta-duration"><text class="hs-meta-icon">⏱</text>{{item.duration}}</text>
+                    <view class="hs-round-wld" wx:if="{{item.hasRoundStats}}">
+                      <text class="hs-wld-win">胜{{item.roundWins}}局</text>
+                      <text class="hs-wld-sep">·</text>
+                      <text class="hs-wld-lose">负{{item.roundLosses}}局</text>
+                      <text class="hs-wld-sep">·</text>
+                      <text class="hs-wld-draw">平{{item.roundDraws}}局</text>
+                    </view>
+                  </view>
+                </view>
+                <view class="hs-card-score">
+                  <text class="hs-score-val {{item.my_score >= 0 ? 'text-positive' : 'text-negative'}}">{{item.my_score >= 0 ? '+' : ''}}{{item.my_score}}</text>
+                  <view class="hs-score-tag hs-score-tag-win" wx:if="{{item.my_rank === 1}}">
+                    <image class="hs-score-tag-icon" src="/assets/icons/rank-1-god-crown.svg" mode="aspectFit" /><text>本场冠军</text>
+                  </view>
+                  <view class="hs-score-tag hs-score-tag-normal" wx:else><text>第 {{item.my_rank}} 名 · {{item.resultText}}</text></view>
+                </view>
+              </view>
+              <view class="hs-card-footer">
+                <view class="hs-card-status-text {{item.has_adjustment ? 'hs-status-adjustment' : ''}}">
+                  <text class="hs-status-text-icon" wx:if="{{item.has_adjustment}}">
+                    <image src="/assets/icons/score-compensate-out.svg" mode="aspectFit" />
+                  </text>
+                  <text class="hs-status-text-icon" wx:else>
+                    <image src="/assets/icons/sys-shield-security.svg" mode="aspectFit" />
+                  </text>
+                  <text>{{item.footerText}}</text>
+                </view>
+                <!-- 「查看详细账单」与卡片点击同页：牌局结算明细 -->
+                <view class="hs-card-detail" catchtap="goDetail" data-id="{{item.game_id}}">
+                  <text>{{item.detailText}}</text>
+                  <text class="hs-card-arrow">›</text>
+                </view>
+              </view>
+            </view>
+            <view class="hs-record-delete" catchtap="doHide" data-id="{{item.game_id}}">删除</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部签名 -->
+      <view class="hs-footer">
+        <!-- <view class="hs-footer-line"></view> -->
+        <!-- <image class="hs-footer-icon" src="/assets/icons/status-check-success.svg" mode="aspectFit" /> -->
+        <!-- <view class="hs-footer-line"></view> -->
+      </view>
+      <text class="hs-footer-text">只记录现场积分 · 不设金钱交易</text>
+      <!-- <text class="hs-footer-sub">悠悠茶香 雀叙情长</text> -->
+    </view>
+  </block>
+
+  <view class="load-tip" wx:if="{{loading}}">加载中...</view>
+  <view class="load-tip" wx:if="{{!hasMore && games.length > 0}}">已经见底啦</view>
+</view>
