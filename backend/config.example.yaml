@@ -23,6 +23,18 @@ wechat:
   app_secret: "your_app_secret"
   # 环境变量覆盖: ZOEK_WECHAT_APPID / ZOEK_WECHAT_APP_SECRET
 
+# 管理后台扫码登录配置草案：登录接口、确认页和配置读取尚未实现。
+# 以下字段当前不会生效，功能接入后再启用。
+# 将 allowed_openids 填为管理员在上方 wechat.appid 小程序下的 OpenID。
+# OpenID 由服务端核验，不放入小程序码或前端配置。
+# mini_program_env 仅选择扫码打开的小程序版本，不决定后端数据库环境。
+# develop：开发版；trial：体验版；release：正式版。
+# 开发版和体验版的扫码者需具备微信对应的版本访问权限。
+# admin:
+#   enabled: false
+#   mini_program_env: trial
+#   allowed_openids: []  # 接入时替换为管理员 OpenID 列表
+
 jwt:
   secret: "zoek-dev-secret-change-in-production"  # 生产环境务必修改！用 make jwt-secret 生成
   token_expiry: 168         # Token 有效期（小时），168 = 7 天
