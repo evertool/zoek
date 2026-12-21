@@ -44,7 +44,6 @@
         </view>
         <!-- 开台模式选择（默认推荐锁局模式） -->
         <view class="create-mode-selector" catchtap="stopPropagation">
-          <view class="mode-selection {{selectedMode === 'free' ? 'mode-selection-free' : ''}}"></view>
           <view class="mode-tab {{selectedMode === 'round' ? 'mode-tab-active' : ''}}" catchtap="onSelectMode" data-mode="round">
             <view class="mode-tab-badge">推荐</view>
             <view class="mode-tab-header">
@@ -62,22 +61,26 @@
           </view>
         </view>
         <!-- 锁局模式专属：单行一体式抽水胶囊栏（选填，默认每局2分，输入总分实时显示局数与每局抽分） -->
-        <view class="create-rake-box" wx:if="{{selectedMode === 'round'}}" catchtap="stopPropagation">
-          <view class="create-rake-row">
-            <text class="create-rake-title">茶水费</text>
-            <view class="create-rake-pill create-rake-pill-target">
-              <input class="create-rake-input" type="number" maxlength="4" placeholder="不设可不填" placeholder-class="create-rake-placeholder" value="{{rakeTargetInput}}" bindinput="onRakeTargetInput" />
-              <text class="create-rake-unit">分</text>
+        <view class="create-rake-collapse {{selectedMode === 'round' ? 'create-rake-expanded' : ''}}" catchtap="stopPropagation">
+          <view class="create-rake-clip">
+            <view class="create-rake-box">
+              <view class="create-rake-row">
+                <text class="create-rake-title">茶水费</text>
+                <view class="create-rake-pill create-rake-pill-target">
+                  <input class="create-rake-input" type="number" maxlength="4" placeholder="不设可不填" placeholder-class="create-rake-placeholder" value="{{rakeTargetInput}}" disabled="{{selectedMode !== 'round'}}" bindinput="onRakeTargetInput" />
+                  <text class="create-rake-unit">分</text>
+                </view>
+                <view class="create-rake-pill create-rake-pill-per">
+                  <text class="create-rake-per-label">每局</text>
+                  <input class="create-rake-input create-rake-input-per" type="number" maxlength="3" placeholder="2" placeholder-class="create-rake-placeholder" value="{{rakePerRoundInput}}" disabled="{{selectedMode !== 'round'}}" bindinput="onRakePerRoundInput" />
+                  <text class="create-rake-unit">分</text>
+                </view>
+              </view>
+              <view class="create-rake-preview" wx:if="{{rakeTarget > 0}}">
+                <text class="create-rake-preview-badge">自动计算</text>
+                <text class="create-rake-preview-text">预计计 <text class="create-rake-preview-num">{{rakeEstRounds}}</text> 局 · 每局计 <text class="create-rake-preview-num">{{rakeEffectivePerRound}}</text> 分（赢分最多者出，满额即止）</text>
+              </view>
             </view>
-            <view class="create-rake-pill create-rake-pill-per">
-              <text class="create-rake-per-label">每局</text>
-              <input class="create-rake-input create-rake-input-per" type="number" maxlength="3" placeholder="2" placeholder-class="create-rake-placeholder" value="{{rakePerRoundInput}}" bindinput="onRakePerRoundInput" />
-              <text class="create-rake-unit">分</text>
-            </view>
-          </view>
-          <view class="create-rake-preview" wx:if="{{rakeTarget > 0}}">
-            <text class="create-rake-preview-badge">自动计算</text>
-            <text class="create-rake-preview-text">预计计 <text class="create-rake-preview-num">{{rakeEstRounds}}</text> 局 · 每局计 <text class="create-rake-preview-num">{{rakeEffectivePerRound}}</text> 分（赢分最多者出，满额即止）</text>
           </view>
         </view>
         <view class="create-btn-wrap">
