@@ -44,6 +44,7 @@
         </view>
         <!-- 开台模式选择（默认推荐锁局模式） -->
         <view class="create-mode-selector" catchtap="stopPropagation">
+          <view class="mode-selection {{selectedMode === 'free' ? 'mode-selection-free' : ''}}"></view>
           <view class="mode-tab {{selectedMode === 'round' ? 'mode-tab-active' : ''}}" catchtap="onSelectMode" data-mode="round">
             <view class="mode-tab-badge">推荐</view>
             <view class="mode-tab-header">
