@@ -23,3 +23,5 @@
 2026-12-15：实际HTML评分报告综合59/服务交付70/场景覆盖48/交互100/性能100/SKILL62。修正直接原生接力、主题说明、玩家和实际配置；增加joinGame/getGameDetails/getProfile，更新候选用例。接口新增POST /games/join、GET /games/:id/history、GET /user/stats。不改变后端与给分确认。八个接口本地模拟回归通过，需新上传版本重新生成轨迹；Nightly编译、真机、平台时间语义和覆盖仍待验收，任务未关闭。
 
 本次核验证据：node scripts/check-mp-client.js 全部通过；随后新增页面实例接力校验，node scripts/check-mp-ai.js 全部通过；所有变更JS执行node --check、变更JSON解析、git diff --check均通过。检查采用模拟响应，未对线上写入。
+
+2026-12-21：用户决定保存并暂停小红书适配，继续微信优化。核验当前版本时发现 evaluation-56.json 实际已扩充至 63 条，但 check-mp-ai.js 仍要求 56 条，导致回归失败。本次同步数量断言为 63，并按文件名识别完整评测集，保留负例数量与时间标签检查。修复后 node scripts/check-mp-client.js 全部通过（含 AI 专项）；node --check scripts/check-mp-ai.js 和 git diff --check 通过。平台新评分、开发者工具编译预览和 iOS/Android 真机验收仍待执行，任务保持未关闭。

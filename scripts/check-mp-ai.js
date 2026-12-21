@@ -24,7 +24,7 @@ async function main() {
   assert(JSON.stringify({apis:mcp.apis.map(a=>({...a,outputSchema:undefined}))}).length<=24000)
   assert(fs.statSync(path.join(root,decl.path,'SKILL.md')).size<=16000)
   assert(fs.statSync(path.join(root,app.agent.instruction)).size<=10000)
-  for(const [filename,size] of [['evaluation-20.json',20],['evaluation-56.json',56]]) {
+  for(const [filename,size] of [['evaluation-20.json',20],['evaluation-56.json',63]]) {
     const document=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/ai',filename),'utf8'))
     const cases=document.cases
     assert(Array.isArray(document.entities))
@@ -40,7 +40,7 @@ async function main() {
     }
     assert.equal(new Set(cases.map(c=>c.intent)).size,size)
     assert(cases.every(c=>!c.intent.includes('请用雀友伴')))
-    if(size===56) {
+    if(filename==='evaluation-56.json') {
       assert.equal(cases.filter(c=>(c.tags||[]).includes('negative')).length,8)
       assert(cases.filter(c=>(c.tags||[]).includes('time')).length>=4)
       const positive=cases.filter(c=>!(c.tags||[]).includes('negative')).length
